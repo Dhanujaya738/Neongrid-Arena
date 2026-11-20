@@ -49,6 +49,16 @@
   .cover th { background: rgba(255,255,255,.12); }
   .cover td { border-color: rgba(255,255,255,.14); background: transparent !important; }
   .cover .foot { position: absolute; bottom: 16mm; left: 22mm; right: 22mm; z-index: 2; display: flex; justify-content: space-between; font-size: 10pt; color: #a5adcf; }
+  .toc { list-style: none; padding: 0; margin: 4px 0 0; font-size: 10.6pt; }
+  .toc li { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dotted var(--line); margin: 0; }
+  .toc li .n { color: var(--v); font-weight: 700; width: 26px; }
+  .toc li.sub { padding-left: 36px; font-size: 9.6pt; color: var(--muted); border-bottom: none; padding-top: 1px; padding-bottom: 1px; }
+  .abstract { font-size: 10.6pt; border-left: 4px solid var(--v); padding: 8px 14px; background: var(--soft); border-radius: 0 10px 10px 0; margin-bottom: 18px; text-align: justify; }
+  .member { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .member h3 { margin-top: 0; }
+  .member .files { font-size: 9pt; color: var(--muted); margin-bottom: 6px; }
+  .refs li { margin-bottom: 4px; font-size: 9.6pt; }
+  .pb { page-break-before: always; }
 </style>
 </head>
 <body>
@@ -72,8 +82,34 @@
   <div class="foot"><span>Module: Network Programming · Lecturer: W.A.G. Nilnuwani</span><span>Submitted: November 2026</span></div>
 </div>
 
-<!-- ============================================================ 1 -->
 <div class="section">
+  <h2>Abstract</h2>
+  <div class="abstract">This report presents <b>NeonGrid</b>, a real-time multiplayer Ultimate Tic-Tac-Toe platform built with the Java <code>java.net</code> and <code>java.nio</code> packages and no external libraries. A single <code>Selector</code> thread serves HTTP, WebSocket, a custom length-prefixed TCP protocol and UDP LAN discovery on the same event loop, while CPU-heavy work (the NeonBot AI, Diffie-Hellman, DNS) runs on a thread pool through <code>Callable</code>/<code>Future</code>. Every message after the handshake is signed with HMAC-SHA256 under a key agreed by Diffie-Hellman and carries a sequence number, so tampered, forged and replayed frames are rejected. Players see only a clean game. A separate, password-protected <b>Network Control Room</b> makes the networking visible for evaluation: live socket and thread counts, packet capture and an attack lab. Each of the five group members implemented and demonstrates one lecture concept: NIO, TCP/URL/DNS, multithreading, UDP and secure network programming. In testing the server held 300 concurrent secure clients on 10 JVM threads with no dropped connections.</div>
+
+  <h2>Contents</h2>
+  <ul class="toc">
+    <li><span class="n">1</span>Introduction</li>
+    <li class="sub">1.1 Feature summary · 1.2 Assignment requirements and how they are met</li>
+    <li><span class="n">2</span>The game: player experience</li>
+    <li><span class="n">3</span>System architecture</li>
+    <li class="sub">3.1 Code organisation · 3.2 Wire protocol · 3.3 Technologies and tools</li>
+    <li><span class="n">4</span>Network programming concepts implemented</li>
+    <li class="sub">4.1 NIO · 4.2 TCP · 4.3 Multithreading · 4.4 UDP · 4.5 URLs and DNS · 4.6 Security</li>
+    <li><span class="n">5</span>Individual contributions</li>
+    <li><span class="n">6</span>The Network Control Room</li>
+    <li><span class="n">7</span>Testing and results</li>
+    <li><span class="n">8</span>Demonstration plan (10 minutes)</li>
+    <li><span class="n">9</span>Build and run</li>
+    <li><span class="n">10</span>Limitations and future work</li>
+    <li><span class="n">11</span>Conclusion</li>
+    <li><span class="n">&nbsp;</span>References</li>
+    <li><span class="n">A</span>Appendix A: key source code</li>
+    <li><span class="n">B</span>Appendix B: submission contents</li>
+  </ul>
+</div>
+
+<!-- ============================================================ 1 -->
+<div class="section pb">
   <h2><span class="n">1</span>Introduction</h2>
   <p><b>NeonGrid</b> is a multiplayer board-game platform built for Assignment 02, based on the suggested project <i>"Multiplayer Board Game Platform"</i>. A Java server hosts turn-based games of <b>Ultimate Tic-Tac-Toe</b> (a 9×9 strategy variant) and <b>Classic Tic-Tac-Toe</b>. It creates and joins rooms, matches players, validates every turn on the server, keeps all players and spectators in sync, and shows the results.</p>
   <p>We designed the product as <b>two separate applications</b>:</p>
@@ -92,6 +128,17 @@
     <tr><td>Clients</td><td>Browser game (desktop and phone) · terminal client using blocking <code>java.net.Socket</code> · NIO load-testing bot swarm · UDP LAN scanner</td></tr>
     <tr><td>Resilience</td><td>Automatic reconnect with <b>session resume</b>: a player who refreshes the page or loses Wi-Fi keeps their seat for 30 s</td></tr>
     <tr><td>Control Room</td><td>Password login (challenge-response) · sockets-vs-threads dashboard · packet capture · attack lab (9 attacks) · connections and rooms · AI telemetry · UDP/URL/DNS tools</td></tr>
+  </table>
+
+  <h3>1.2 Assignment requirements and how they are met</h3>
+  <table>
+    <tr><th style="width:38%">Requirement (Assignment 02)</th><th>How NeonGrid meets it</th></tr>
+    <tr><td>An application of our choice using Java network programming (<code>java.net</code>)</td><td>A multiplayer game platform. It uses <code>Socket</code>, <code>DatagramSocket</code>, <code>InetAddress</code>, <code>NetworkInterface</code>, <code>URI</code> and <code>URL</code> from <code>java.net</code>, and channels from <code>java.nio</code>. Plain JDK, no frameworks.</td></tr>
+    <tr><td>May include a frontend; any type, e.g. a game</td><td>A browser game (desktop and phone) plus a separate Control Room page, both served by our own HTTP server. There is also a terminal client.</td></tr>
+    <tr><td>Must demonstrate Java NIO</td><td>The whole server is an NIO reactor: <code>Selector</code>, <code>ServerSocketChannel</code>, <code>SocketChannel</code>, <code>DatagramChannel</code>, <code>ByteBuffer</code> flip/compact, <code>FileChannel</code> (sections 3 and 4.1). The load-test client is NIO too.</td></tr>
+    <tr><td>Each member implements and demonstrates at least one lecture concept</td><td>Five concepts, one owner each: NIO, TCP/URL/DNS, multithreading, UDP and secure network programming (sections 4 and 5).</td></tr>
+    <tr><td>2 minutes per member, 10 minutes per group</td><td>A timed script for each member (section 8). Every concept has its own panel in the Control Room, so each member can show their part live.</td></tr>
+    <tr><td>One ZIP with the complete source code and the report as a PDF</td><td>Produced by <code>scripts/package.ps1</code> (Appendix B).</td></tr>
   </table>
 </div>
 
@@ -154,6 +201,14 @@ S→C {<span class="s">"t":"welcome"</span>,<span class="t">"dh":"g^b mod p"</sp
 <span class="k">&lt;HMAC-SHA256(K, json) as 64 hex&gt;</span>{"t":"move","cell":40,<span class="t">"seq":7</span>}
 <span class="c">// control-room login (password never sent)</span>
 {"t":"admin_login","proof": HMAC( SHA-256(password), serverNonce )}</pre>
+  <h3>3.3 Technologies and tools</h3>
+  <table>
+    <tr><th style="width:24%">Layer</th><th>Used</th></tr>
+    <tr><td>Server and Java clients</td><td>Java 17 (JDK only): <code>java.nio.channels</code>, <code>java.net</code>, <code>java.util.concurrent</code>, <code>java.security.MessageDigest</code>, <code>javax.crypto.Mac</code>, <code>java.math.BigInteger</code></td></tr>
+    <tr><td>Front-end</td><td>HTML, CSS and plain JavaScript ES modules: the browser <code>WebSocket</code> API, <code>BigInt</code> for Diffie-Hellman, and our own SHA-256/HMAC. The only third-party script is qrcodejs, for drawing the invite QR code.</td></tr>
+    <tr><td>Build and run</td><td><code>javac</code> and <code>jar</code> through PowerShell and shell scripts. No Maven or Gradle needed.</td></tr>
+    <tr><td>Collaboration</td><td>Git and GitHub, with one branch per member and pull requests</td></tr>
+  </table>
 </div>
 
 <!-- ============================================================ 4 -->
@@ -197,7 +252,7 @@ pending.add(<span class="k">new</span> PendingJob&lt;&gt;(f, onResult, onError))
   ← beacon 247 bytes from 10.0.236.10:8888
   ✔ 10.0.236.10   tcp:8080  "NeonGrid Arena"  players=0 rooms=0  (27 ms)</pre>
 
-  <div class="concept-head"><h3>4.5 Addressing, URLs and DNS</h3><span class="owner">Member B / 6th member</span></div>
+  <div class="concept-head"><h3>4.5 Addressing, URLs and DNS</h3><span class="owner">Member B</span></div>
   <ul>
     <li><b>LAN addressing:</b> <code>NetworkInterface</code> enumeration keeps private (site-local) IPv4 addresses. The address of the default-route interface is found by "connecting" a UDP socket, which sends no packet, and is put first, so invite links work for phones on the same Wi-Fi.</li>
     <li><b>URLs:</b> a friend room produces <code>http://192.168.x.x:8080/r/CODE</code>, shown as a link and a QR code. The server answers <code>302 Found</code> → <code>/?room=CODE</code>, and the browser reads the query string. Requests are parsed with <code>java.net.URI</code>. The Control Room's URL tool splits any URL into scheme, user-info, host, port (defaults come from <code>java.net.URL</code>), path, query and fragment, recognises opaque URNs, and shows the DNS hierarchy.</li>
@@ -221,7 +276,70 @@ pending.add(<span class="k">new</span> PendingJob&lt;&gt;(f, onResult, onError))
   </table>
   <div class="box"><b class="h">Scope note</b>The HMAC layer provides integrity, authenticity and replay protection, but not confidentiality, and unauthenticated DH cannot stop an active MITM who runs two separate handshakes. In production the same protocol would run inside TLS (<code>wss://</code>) with a CA-signed certificate.</div>
 
-  <h2 style="margin-top:22px"><span class="n">5</span>The Network Control Room</h2>
+</div>
+
+<div class="section pb">
+  <h2><span class="n">5</span>Individual contributions</h2>
+  <p>Each member owns one lecture concept end to end: the server code, the client side and the Control Room panel used to demonstrate it. The game flow (<code>Lobby</code>, <code>Room</code>, <code>Board</code>) and the game UI were built together.</p>
+
+  <div class="member">
+    <div class="concept-head"><h3>Member A: Java NIO reactor</h3><span class="owner">Lecture: NIO</span></div>
+    <div class="files"><code>server/Reactor.java</code> · <code>server/Connection.java</code> · <code>client/BotSwarm.java</code></div>
+    <ul>
+      <li>The single-thread <code>Selector</code> loop with OP_ACCEPT, OP_READ and OP_WRITE, non-blocking <code>accept()</code>, and timers driven by the <code>select()</code> timeout.</li>
+      <li>Per-connection <code>ByteBuffer</code>s with flip → decode → compact, protocol sniffing (HTTP / WebSocket / NGA1), queued partial writes, and the idle and backlog limits.</li>
+      <li>BotSwarm: hundreds of <code>SocketChannel</code> clients on one thread, used for the 300-bot load test.</li>
+    </ul>
+    <b>Demo:</b> sockets climb to 300 while threads stay at about 10 (Control Room · Overview).
+  </div>
+
+  <div class="member">
+    <div class="concept-head"><h3>Member B: TCP, protocols, URLs and DNS</h3><span class="owner">Lectures: L2 TCP/IP · Addressing, Naming and URLs</span></div>
+    <div class="files"><code>server/Http.java</code> · <code>server/WebSocket.java</code> · <code>server/NetUtil.java</code> · <code>client/ConsoleClient.java</code></div>
+    <ul>
+      <li>A hand-written HTTP/1.1 server: static files through <code>FileChannel</code>, JSON endpoints, <code>302</code> invite redirects and security headers.</li>
+      <li>RFC 6455 WebSocket: the accept-key handshake, frame decoding with masking, and ping/pong/close. Also the NGA1 length-prefixed protocol.</li>
+      <li>The blocking <code>java.net.Socket</code> terminal client, LAN IP detection, invite URLs with QR codes, and the URL anatomy and DNS lookup tools.</li>
+    </ul>
+    <b>Demo:</b> a phone scans the QR code and joins, then the packet capture, URL and DNS tools.
+  </div>
+
+  <div class="member">
+    <div class="concept-head"><h3>Member C: Multithreading and the AI</h3><span class="owner">Lecture: L5 Multithreaded Server Applications</span></div>
+    <div class="files"><code>game/AiPlayer.java</code> · <code>Reactor.submit()</code> · <code>server/Leaderboard.java</code> · <code>server/Metrics.java</code></div>
+    <ul>
+      <li>NeonBot as a <code>Callable&lt;Result&gt;</code>: MCTS for Ultimate and minimax with alpha-beta for Classic, at three levels.</li>
+      <li>The <code>ThreadPoolExecutor</code> with named workers. A <code>FutureTask</code> wakes the selector when it finishes, and <code>cancel(true)</code> stops abandoned searches.</li>
+      <li>A <code>synchronized</code> Elo leaderboard shared across threads, and lock-free <code>LongAdder</code> metrics.</li>
+    </ul>
+    <b>Demo:</b> playing NeonBot Legend while Threads &amp; AI shows each move's worker thread and playouts.
+  </div>
+
+  <div class="member">
+    <div class="concept-head"><h3>Member D: UDP LAN discovery</h3><span class="owner">Lecture: UDP Networking</span></div>
+    <div class="files"><code>server/Discovery.java</code> · <code>client/LanScanner.java</code> · the UDP panel in the Control Room</div>
+    <ul>
+      <li>A non-blocking <code>DatagramChannel</code> with <code>SO_BROADCAST</code>, registered on the same Selector as TCP, answering queries with a JSON beacon.</li>
+      <li>The client side with <code>DatagramSocket</code>: broadcasts to 255.255.255.255 and to each interface's directed broadcast, three tries with a timeout (UDP is unreliable), and duplicate removal.</li>
+      <li>Used by the terminal client and the bot swarm, so no IP address is ever typed.</li>
+    </ul>
+    <b>Demo:</b> the terminal client finds the server with no IP and joins a browser player's room.
+  </div>
+
+  <div class="member">
+    <div class="concept-head"><h3>Member E: Secure network programming</h3><span class="owner">Lecture: Secure NP</span></div>
+    <div class="files"><code>common/Crypto.java</code> · <code>common/SecureLink.java</code> · <code>server/SecureHandshake.java</code> · <code>server/AdminConsole.java</code> · <code>web/js/net.js</code></div>
+    <ul>
+      <li>Diffie-Hellman key agreement (RFC 3526 2048-bit group), HMAC-SHA256 on every frame, and sequence numbers against replay.</li>
+      <li>Session resume by proof of the token, and challenge-response admin login that never sends the password.</li>
+      <li>A token-bucket rate limit, authorization checks, and the 9-attack Security lab.</li>
+    </ul>
+    <b>Demo:</b> firing all 9 attacks and showing each one rejected in the security log, then a session resume.
+  </div>
+</div>
+
+<div class="section pb">
+  <h2><span class="n">6</span>The Network Control Room</h2>
   <p>The Control Room is a separate page that makes the networking visible. It connects over the same secure WebSocket as a player, then unlocks with the admin password. Its tabs are <b>Overview</b>, <b>Packet capture</b>, <b>Security lab</b>, <b>Connections &amp; rooms</b>, <b>Threads &amp; AI</b>, and <b>UDP · URL · DNS</b>.</p>
   <figure><img src="img/07-control-overview.jpg" style="width:86%"><figcaption>Figure 7 — Overview under load: 153 open sockets on 10 JVM threads, the select() loop rate, throughput, the worker pool and compact() calls.</figcaption></figure>
 </div>
@@ -230,8 +348,8 @@ pending.add(<span class="k">new</span> PendingJob&lt;&gt;(f, onResult, onError))
   <figure style="margin-top:0"><img src="img/08-control-packets.jpg" style="width:86%"><figcaption>Figure 8 — Server-side packet capture (filtered to rejected frames): a replayed ping, two tampered or forged moves, and a flood stopped by the rate limiter, each shown with its sequence number and HMAC.</figcaption></figure>
   <figure><img src="img/09-control-security.jpg" style="width:86%"><figcaption>Figure 9 — Security lab: the attacker "Mallory" completes the 5-step handshake in 23 ms, then every attack is answered by the server (green lines) and counted in the security log.</figcaption></figure>
 
-  <h2 style="margin-top:22px"><span class="n">6</span>Testing and results</h2>
-  <h3>6.1 Functional tests</h3>
+  <h2 style="margin-top:22px"><span class="n">7</span>Testing and results</h2>
+  <h3>7.1 Functional tests</h3>
   <table>
     <tr><th>Test</th><th>Result</th></tr>
     <tr><td>Game vs NeonBot (all levels): forced board, dimming, hover preview, claimed boards, win line, result screen, rematch</td><td class="ok">Pass</td></tr>
@@ -241,7 +359,7 @@ pending.add(<span class="k">new</span> PendingJob&lt;&gt;(f, onResult, onError))
     <tr><td>Phone layout (375 px): splash, home, game, friend room, result and tutorial with no horizontal scroll</td><td class="ok">Pass</td></tr>
     <tr><td>Control Room: wrong password refused ("4 attempts left"), correct password unlocks, statistics hidden without login</td><td class="ok">Pass</td></tr>
   </table>
-  <h3>6.2 Security tests (Control Room attack lab)</h3>
+  <h3>7.2 Security tests (Control Room attack lab)</h3>
   <table>
     <tr><th style="width:22%">Attack</th><th>What the attacker sends</th><th style="width:32%">Server response</th></tr>
     <tr><td>Replay</td><td>A captured signed frame, resent byte for byte</td><td class="ok">REPLAY — seq already used</td></tr>
@@ -254,12 +372,12 @@ pending.add(<span class="k">new</span> PendingJob&lt;&gt;(f, onResult, onError))
     <tr><td>Flood (DoS)</td><td>150 messages in about 20 ms</td><td class="ok">RATE_LIMIT — 110 dropped</td></tr>
     <tr><td>Silent sockets</td><td>Connections with no traffic</td><td class="ok">IDLE — closed (45 s)</td></tr>
   </table>
-  <h3>6.3 Load test</h3>
+  <h3>7.3 Load test</h3>
   <p><code>BotSwarm</code> opened hundreds of real secure TCP connections from <b>one client thread</b>. In a 300-bot soak run the server held <b>301 sockets on 10 JVM threads</b> (1 selector + 8 workers + main/JVM) and processed <b>57,916 moves and 2,620 games</b> with 0 dropped connections, 0 server exceptions and 0 MAC failures, at about 1,500 frames per second.</p>
 </div>
 
 <div class="section">
-  <h2><span class="n">7</span>Demonstration plan (10 minutes)</h2>
+  <h2><span class="n">8</span>Demonstration plan (10 minutes)</h2>
   <table>
     <tr><th style="width:13%">Time</th><th style="width:17%">Member</th><th>Script</th></tr>
     <tr><td>0:00–2:00</td><td>A · NIO</td><td>Start the server and open <code>/control</code> (password). Run <code>./scripts/run-bots.ps1 --bots 300</code>: sockets climb to about 300 while the JVM stays at about 10 threads. Explain the select loop and flip → decode → compact.</td></tr>
@@ -270,15 +388,15 @@ pending.add(<span class="k">new</span> PendingJob&lt;&gt;(f, onResult, onError))
   </table>
   <div class="box"><b class="h">Setup checklist</b>JDK 17+ · <code>./scripts/build.ps1</code> · allow Java through Windows Firewall on Private networks · laptop and phones on the same Wi-Fi (or a phone hotspot) · game on one screen, <code>/control</code> on another.</div>
 
-  <h2 style="margin-top:22px"><span class="n">8</span>Build and run</h2>
-<pre>./scripts/build.ps1                                     <span class="c"># javac --release 17 → out/ and neongrid-arena.jar</span>
+  <h2 style="margin-top:22px"><span class="n">9</span>Build and run</h2>
+<pre>./scripts/build.ps1                                     <span class="c"># javac --release 17 → build/classes and build/neongrid-arena.jar</span>
 ./scripts/run-server.ps1  [--admin-pass MySecret]       <span class="c"># TCP 8080 (HTTP+WebSocket+NGA1), UDP 8888</span>
 <span class="c"># game:      http://localhost:8080/        phones: http://&lt;LAN-IP&gt;:8080/</span>
 <span class="c"># control:   http://localhost:8080/control (default password arena-admin)</span>
 ./scripts/run-client.ps1                                <span class="c"># terminal client (UDP discovery)</span>
 ./scripts/run-bots.ps1 --bots 300                       <span class="c"># load test</span></pre>
 
-  <h2 style="margin-top:22px"><span class="n">9</span>Limitations and future work</h2>
+  <h2 style="margin-top:22px"><span class="n">10</span>Limitations and future work</h2>
   <ul>
     <li><b>TLS</b> through a non-blocking <code>SSLEngine</code> for confidentiality and certificate-based server authentication.</li>
     <li><b>Accounts</b> with salted, iterated password hashes and a database instead of a JSON leaderboard file.</li>
@@ -286,8 +404,71 @@ pending.add(<span class="k">new</span> PendingJob&lt;&gt;(f, onResult, onError))
     <li><b>Multi-reactor scaling:</b> one selector per CPU core.</li>
   </ul>
 
-  <h2 style="margin-top:22px"><span class="n">10</span>Conclusion</h2>
+  <h2 style="margin-top:22px"><span class="n">11</span>Conclusion</h2>
   <p>NeonGrid delivers a polished multiplayer game that players can enjoy without seeing any technical detail, together with a separate, password-protected Control Room in which every network concept from the module can be observed live. One NIO selector thread served 300 concurrent secure clients across three TCP protocols and a UDP service. CPU-heavy work ran on a thread pool through Callable/Future, and every message was authenticated and protected against replay with keys agreed by Diffie-Hellman. Each of the six concepts is a separate module that its owner can explain and demonstrate.</p>
+</div>
+
+<div class="section pb">
+  <h2>References</h2>
+  <ol class="refs">
+    <li>W.A.G. Nilnuwani, <i>Network Programming</i> lecture notes: Conceptual Foundations of Computer Networking (L1), TCP/IP Networking in Java (L2), Addressing, Naming and URLs, Multithreaded Server Applications (L5), UDP Networking, Network Programming with NIO, Secure Network Programming.</li>
+    <li>I. Fette and A. Melnikov, <i>RFC 6455: The WebSocket Protocol</i>, IETF, 2011.</li>
+    <li>R. Fielding and J. Reschke (eds.), <i>RFC 7230: HTTP/1.1 Message Syntax and Routing</i>, IETF, 2014.</li>
+    <li>T. Kivinen and M. Kojo, <i>RFC 3526: More Modular Exponential (MODP) Diffie-Hellman groups for IKE</i>, IETF, 2003.</li>
+    <li>H. Krawczyk, M. Bellare and R. Canetti, <i>RFC 2104: HMAC: Keyed-Hashing for Message Authentication</i>, IETF, 1997.</li>
+    <li>T. Berners-Lee, R. Fielding and L. Masinter, <i>RFC 3986: Uniform Resource Identifier (URI): Generic Syntax</i>, IETF, 2005.</li>
+    <li>Oracle, <i>Java SE 17 API Specification</i>: packages <code>java.nio.channels</code>, <code>java.net</code>, <code>java.util.concurrent</code>, <code>javax.crypto</code>.</li>
+    <li>D. C. Schmidt, "Reactor: An Object Behavioral Pattern for Demultiplexing and Dispatching Handles for Synchronous Events", <i>Pattern Languages of Program Design</i>, 1995.</li>
+    <li>C. Browne et al., "A Survey of Monte Carlo Tree Search Methods", <i>IEEE Transactions on Computational Intelligence and AI in Games</i>, 4(1), 2012.</li>
+  </ol>
+
+  <h2 style="margin-top:22px"><span class="n">A</span>Appendix A: key source code</h2>
+  <h3>A.1 Accepting clients without blocking (<code>Reactor.java</code>)</h3>
+<pre>SocketChannel ch = serverChannel.accept();
+<span class="k">if</span> (ch == <span class="k">null</span>) <span class="k">return</span>;                 <span class="c">// non-blocking accept: nothing pending</span>
+ch.configureBlocking(<span class="k">false</span>);
+ch.setOption(StandardSocketOptions.TCP_NODELAY, <span class="k">true</span>);
+Connection c = <span class="k">new</span> Connection(<span class="k">this</span>, nextConnId++, ch);
+c.key = ch.register(selector, SelectionKey.OP_READ, c);   <span class="c">// the connection rides on the key</span></pre>
+  <h3>A.2 Reading partial frames (<code>Connection.java</code>)</h3>
+<pre><span class="k">int</span> n = ch.read(in);
+<span class="k">if</span> (n &lt; 0) { close(<span class="s">"peer closed connection"</span>); <span class="k">return</span>; }   <span class="c">// FIN received</span>
+in.flip();                    <span class="c">// read mode: position=0, limit=bytes available</span>
+decode();                     <span class="c">// handle every *complete* frame</span>
+in.compact();                 <span class="c">// keep a half-received frame, back to write mode</span></pre>
+  <h3>A.3 WebSocket accept key (<code>WebSocket.java</code>, RFC 6455)</h3>
+<pre><span class="k">static</span> String acceptKey(String clientKey) {
+    <span class="k">byte</span>[] sha1 = Crypto.sha1((clientKey.trim() + GUID).getBytes(StandardCharsets.US_ASCII));
+    <span class="k">return</span> Base64.getEncoder().encodeToString(sha1);
+}</pre>
+  <h3>A.4 Signing and verifying every frame (<code>SecureLink.java</code>, shortened)</h3>
+<pre><span class="k">public</span> String seal(Map&lt;String, Object&gt; msg) {
+    msg.put(<span class="s">"seq"</span>, ++outSeq);
+    String body = Json.stringify(msg);
+    <span class="k">return</span> Crypto.hmacHex(key, body) + body;
+}
+<span class="k">public</span> Map&lt;String, Object&gt; open(String frame) <span class="k">throws</span> Rejected {
+    String mac = frame.substring(0, 64), body = frame.substring(64);
+    <span class="k">if</span> (!Crypto.safeEquals(mac, Crypto.hmacHex(key, body)))
+        <span class="k">throw new</span> Rejected(<span class="s">"TAMPER"</span>, <span class="s">"HMAC mismatch - message altered or forged"</span>);
+    Map&lt;String, Object&gt; msg = Json.parseObject(body);
+    <span class="k">long</span> seq = Json.num(msg, <span class="s">"seq"</span>, -1);
+    <span class="k">if</span> (seq &lt;= inSeq) <span class="k">throw new</span> Rejected(<span class="s">"REPLAY"</span>, <span class="s">"seq already used"</span>);
+    inSeq = seq;
+    <span class="k">return</span> msg;
+}</pre>
+
+  <h2 style="margin-top:22px"><span class="n">B</span>Appendix B: submission contents</h2>
+<pre>NeonGridArena-Submission.zip      (created by scripts/package.ps1)
+├── NeonGrid-Arena-Report.pdf     this report
+└── NeonGridArena/                the complete project
+    ├── src/arena/                Java source: server/ · game/ · common/ · client/
+    ├── web/                      the game (index.html, css/, js/game/) and the Control Room
+    ├── scripts/                  build.ps1 / build.sh · run-server · run-client · run-bots · package
+    ├── docs/                     SETUP.md · team guide PDF · report sources and screenshots
+    ├── README.md                 overview and quick start
+    └── CONTRIBUTING.md           how teammates make changes</pre>
+  <p>To run: install JDK 17 or newer, run <code>./scripts/build.ps1</code> and then <code>./scripts/run-server.ps1</code>, and open <code>http://localhost:8080/</code>. The full guide is <code>docs/SETUP.md</code>.</p>
 </div>
 </body>
 </html>
