@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member 2 Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient tutor's notebook: simple words first, then the exact detail, then a worked example.
+   IDEA: follow one real journey (a phone scanning the invite QR) through every layer you own.
+   PICTURE: the message-by-message sequence between phone and server, from TCP handshake to signed moves.
+   COLOUR and TYPE: paper white and ink, Member B's pink as the only accent; Barlow Condensed for headings, mono for bytes.
+   LAYOUT: journey first, then one chapter per concept, then the script, the code tour and a self-test Q&A. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#14161b);--card:light-dark(#ffffff,#1c1f26);--ink:light-dark(#15171c,#eceef3);
+--muted:light-dark(#5d6270,#a3a9b8);--line:light-dark(#e3e1da,#2c3039);--soft:light-dark(#f3f1ea,#22262e);
+--c:#d2367f;--c2:light-dark(#fbe6ef,#3a1f2c);--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 Barlow,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:700;margin:0 0 6px}
+h3{font-size:23px;font-weight:700;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:72ch}li{margin-bottom:4px}
+code{font-family:'JetBrains Mono',Consolas,monospace;font-size:14px;background:var(--soft);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:#14161c;color:#e9ecf4;border-radius:10px;padding:12px 14px;margin:10px 0 14px;overflow-x:auto;font:13.5px/1.55 'JetBrains Mono',Consolas,monospace}
+pre .c{color:#8d95b5}pre .h{color:#ff7eb6}pre .g{color:#a3e635}
+.lead{font-size:19px;color:var(--muted);margin-top:12px}
+.kicker{font-weight:600;color:var(--c)}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1140px;margin:0 auto}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--soft)}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--c);color:#fff;outline:none}
+@media(max-width:900px){nav.toc{position:static}}
+.chapter{border-top:1px solid var(--line)}
+.chapter .num{font:700 15px 'JetBrains Mono',monospace;color:var(--c)}
+.simple{background:var(--c2);border-radius:12px;padding:14px 16px;margin:14px 0}
+.simple b.t{display:block;font-family:'Barlow Condensed',sans-serif;font-size:19px;color:var(--c);margin-bottom:2px}
+.simple p:last-child{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card b.t{font-family:'Barlow Condensed',sans-serif;font-size:19px;display:block;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:15.5px;margin:8px 0 14px}
+th{text-align:left;font:700 15px 'Barlow Condensed',sans-serif;color:var(--muted);border-bottom:2px solid var(--line);padding:6px 8px}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:'JetBrains Mono',monospace;color:var(--c);font-weight:600;white-space:nowrap}
+/* journey */
+.journey{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,26px);margin-top:26px}
+.lanes{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;font:700 16px 'Barlow Condensed',sans-serif;color:var(--muted);text-align:center;border-bottom:2px solid var(--line);padding-bottom:6px}
+.msg{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.msg .arrow{position:relative;text-align:center;padding:2px 10px 10px}
+.msg .arrow::after{content:"";position:absolute;left:4%;right:4%;bottom:3px;height:2px;background:var(--ink)}
+.msg .arrow::before{content:"";position:absolute;bottom:-2px;border:6px solid transparent}
+.msg.r .arrow::before{right:3%;border-left:10px solid var(--ink)}
+.msg.l .arrow::before{left:3%;border-right:10px solid var(--ink)}
+.msg .arrow span{font:600 13.5px 'JetBrains Mono',monospace}
+.msg .arrow small{display:block;font-size:13.5px;color:var(--muted);font-family:Barlow,sans-serif}
+.msg .side{font-size:13.5px;color:var(--muted);text-align:center;padding:0 4px}
+.phase{font:700 14px 'Barlow Condensed',sans-serif;color:var(--c);letter-spacing:.02em;padding:12px 0 2px}
+.msg.sec .arrow::after{background:var(--c)}.msg.sec.r .arrow::before{border-left-color:var(--c)}.msg.sec.l .arrow::before{border-right-color:var(--c)}
+/* script */
+.script{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:16px 18px}
+.script .line{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.script .line:last-child{border:0}
+.script .tm{font:600 14px 'JetBrains Mono',monospace;color:var(--c)}
+.script .act{display:block;font-size:14.5px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.script q{font-size:17px;quotes:"“" "”"}
+/* qa */
+.qa-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 6px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+button.primary{background:var(--c);border-color:var(--c);color:#fff}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";font:700 18px/1.2 'JetBrains Mono',monospace;color:var(--c);flex:none}
+details[open] summary::before{content:"−"}
+details .a{padding:0 14px 12px 38px}
+details .a p:last-child{margin:0}
+.group{font:700 15px 'Barlow Condensed',sans-serif;color:var(--muted);margin:20px 0 4px;letter-spacing:.02em}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.nums div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.nums b{display:block;font:800 26px 'Barlow Condensed',sans-serif;color:var(--c)}
+.nums span{font-size:14.5px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .lanes,.msg{grid-template-columns:4.6em minmax(0,1fr) 4.6em}.msg .side{font-size:12.5px}
+ .script .line{grid-template-columns:1fr;gap:2px}
+ table{font-size:14px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--muted);white-space:normal}.stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:16px">
+  <div class="wrap">
+    <div class="kicker">Member 2 (Member B) · NeonGrid Arena</div>
+    <h1>TCP, protocols, URLs and DNS: everything you need to know</h1>
+    <p class="lead">Your part is how data actually travels between the players and the server: the TCP connection, the three protocols we speak on top of it, the invite link, and the DNS lookups. This guide follows one real example from start to finish, explains each step in simple words, then gives you a word-for-word demo script and answers to the questions examiners ask.</p>
+
+    <div class="journey" aria-label="The journey of one phone joining a game">
+      <h3 style="margin-top:0">One example, start to finish: a phone scans the invite QR code</h3>
+      <p style="font-size:15px;color:var(--muted)">Every arrow below is something your code handles. Keep this picture in your head; the rest of the guide explains each arrow.</p>
+      <div class="lanes"><span>Phone</span><span>what travels</span><span>Server :8080</span></div>
+
+      <div class="phase">1 · TCP connection (chapter 1)</div>
+      <div class="msg r"><span class="side">connect()</span><div class="arrow"><span>SYN</span><small>“can we talk?”</small></div><span class="side"></span></div>
+      <div class="msg l"><span class="side"></span><div class="arrow"><span>SYN-ACK</span><small>“yes, can you hear me?”</small></div><span class="side">OS replies</span></div>
+      <div class="msg r"><span class="side"></span><div class="arrow"><span>ACK</span><small>“yes”: connected</small></div><span class="side">accept() returns</span></div>
+
+      <div class="phase">2 · HTTP: the invite link (chapters 3 and 7)</div>
+      <div class="msg r"><span class="side">QR opened</span><div class="arrow"><span>GET /r/KXQP</span><small>first bytes “GET ” are not “NGA1”, so HTTP</small></div><span class="side">sniff → HTTP</span></div>
+      <div class="msg l"><span class="side"></span><div class="arrow"><span>302 Found · Location: /?room=KXQP</span><small>“go to this address instead”</small></div><span class="side">Http.java</span></div>
+      <div class="msg r"><span class="side">new connection</span><div class="arrow"><span>GET /?room=KXQP</span></div><span class="side"></span></div>
+      <div class="msg l"><span class="side"></span><div class="arrow"><span>200 OK · index.html</span><small>then the same for every .css and .js file</small></div><span class="side">FileChannel</span></div>
+
+      <div class="phase">3 · WebSocket: the live game channel (chapter 4)</div>
+      <div class="msg r"><span class="side">new WebSocket()</span><div class="arrow"><span>GET /ws · Upgrade: websocket</span><small>with a random Sec-WebSocket-Key</small></div><span class="side"></span></div>
+      <div class="msg l"><span class="side"></span><div class="arrow"><span>101 Switching Protocols</span><small>with Sec-WebSocket-Accept: proof it understood</small></div><span class="side">acceptKey()</span></div>
+
+      <div class="phase">4 · Messages on the open connection (Member E signs them)</div>
+      <div class="msg r"><span class="side"></span><div class="arrow"><span>{"t":"hello", …}</span><small>plain, starts the key exchange</small></div><span class="side"></span></div>
+      <div class="msg l"><span class="side"></span><div class="arrow"><span>{"t":"welcome", …}</span></div><span class="side"></span></div>
+      <div class="msg r sec"><span class="side">tap a cell</span><div class="arrow"><span>HMAC + {"t":"move","cell":40,"seq":7}</span><small>a WebSocket text frame, masked</small></div><span class="side"></span></div>
+      <div class="msg l sec"><span class="side">board updates</span><div class="arrow"><span>HMAC + {"t":"room", …}</span><small>the server pushes the new board to both players</small></div><span class="side"></span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll">
+  <a href="#own">What you own</a><a href="#tcp">1 TCP</a><a href="#sniff">2 One port, 3 protocols</a><a href="#http">3 HTTP</a><a href="#ws">4 WebSocket</a><a href="#raw">5 NGA1</a><a href="#client">6 Blocking client</a><a href="#addr">7 Addresses &amp; URLs</a><a href="#dns">8 DNS</a><a href="#script">Demo script</a><a href="#code">Code tour</a><a href="#qa">Q&amp;A</a><a href="#nums">Numbers</a>
+</div></nav>
+
+<section class="band" id="own">
+  <div class="wrap">
+    <h2>What you own</h2>
+    <p>The lecture topics are <b>Lecture 2: TCP/IP Networking in Java</b> and <b>Addressing, Naming and URLs</b>. Your files:</p>
+    <table class="stack">
+      <thead><tr><th>File</th><th>What it does, in one line</th></tr></thead>
+      <tr><td><code>server/Http.java</code></td><td>Our own HTTP/1.1 server: reads requests, sends web pages, the 302 invite redirect, and the URL and DNS tools.</td></tr>
+      <tr><td><code>server/WebSocket.java</code></td><td>Our own WebSocket: the upgrade handshake key, and turning raw bytes into messages and back.</td></tr>
+      <tr><td><code>server/NetUtil.java</code></td><td>Finds the laptop's LAN IP address, so phones on the same Wi-Fi get a link that works.</td></tr>
+      <tr><td><code>client/ConsoleClient.java</code></td><td>A terminal player built with old-style blocking <code>java.net.Socket</code>, to compare with the NIO server.</td></tr>
+      <tr><td>Parts of <code>server/Connection.java</code></td><td>Protocol sniffing (<code>decode()</code>), the HTTP header reader, and the NGA1 length-prefix reader.</td></tr>
+      <tr><td><code>Reactor.lookupHostAsync()</code></td><td>Reverse DNS for every new connection, on a worker thread.</td></tr>
+    </table>
+    <div class="simple"><b class="t">Your part in one sentence</b><p>TCP gives us a reliable pipe of bytes but no messages, so I wrote the protocols that cut that pipe into messages (HTTP, WebSocket and our NGA1 format), plus the addressing, URL and DNS code that lets a phone find and join a game from a link.</p></div>
+  </div>
+</section>
+
+<!-- 1 TCP -->
+<section class="band chapter" id="tcp">
+  <div class="wrap">
+    <div class="num">Chapter 1</div>
+    <h2>TCP: the reliable pipe</h2>
+    <div class="simple"><b class="t">In simple words</b><p>TCP is like a phone call. Before talking, both sides agree to connect. Then everything you say arrives, in the right order, with nothing missing. At the end someone hangs up. A UDP packet is more like a postcard: no call, it might get lost, and it arrives on its own.</p></div>
+
+    <h3>Client and server</h3>
+    <p>The <b>server</b> waits and listens on a known port: ours is <b>8080</b>. The <b>client</b> starts the conversation. The browser, the phone and the terminal client are all clients.</p>
+    <p>A connection is identified by four things: client IP, client port, server IP, server port. Example: <code>192.168.1.23:52430 → 192.168.1.5:8080</code>. The client's port (52430 here) is picked randomly by its operating system; it is called an <b>ephemeral port</b>. That is how one server port can hold 300 connections: every client has a different IP-and-port pair.</p>
+
+    <h3>The three-way handshake</h3>
+    <ol>
+      <li><b>SYN</b>: the client says “I want to connect, my starting sequence number is X”.</li>
+      <li><b>SYN-ACK</b>: the server says “OK, I got X, my starting number is Y”.</li>
+      <li><b>ACK</b>: the client says “got Y”. Now the connection is open.</li>
+    </ol>
+    <p><b>Where this happens in our code:</b> the operating system does the handshake for us. On the client it happens inside <code>socket.connect(...)</code> in <code>ConsoleClient.java</code> (there is even a comment: “TCP three-way handshake happens here”). On the server, <code>serverChannel.accept()</code> in <code>Reactor.java</code> only returns a connection <i>after</i> the handshake has finished.</p>
+
+    <h3>How TCP makes it reliable</h3>
+    <ul>
+      <li><b>Sequence numbers</b> put the bytes back in order if they arrive mixed up.</li>
+      <li><b>Acknowledgements (ACK)</b>: the receiver confirms what it got; anything not confirmed is sent again.</li>
+      <li><b>Checksum</b> detects bytes damaged on the way.</li>
+      <li><b>Window size</b> (flow control): the receiver says how much more it can take, so a fast sender doesn't drown a slow receiver.</li>
+    </ul>
+    <p>Don't confuse TCP's sequence numbers with our <code>"seq"</code> field in the messages. TCP's numbers count bytes and are handled by the OS. Our <code>seq</code> counts messages and is Member E's replay protection.</p>
+
+    <h3>Closing</h3>
+    <p>One side sends <b>FIN</b> (“I'm done”). In our server, when the other side closes, <code>ch.read(in)</code> returns <b>-1</b>, and we close the connection: <code>if (n &lt; 0) { close("peer closed connection"); }</code>. <b>RST</b> is the rude version: the connection is killed immediately, for example when a program crashes.</p>
+
+    <h3>The most important idea: TCP is a stream, not messages</h3>
+    <div class="simple"><b class="t">Why your protocols exist</b><p>If the client sends two messages, <code>{"t":"move"}</code> and then <code>{"t":"chat"}</code>, TCP may deliver them as one chunk: <code>{"t":"move"}{"t":"chat"}</code>, or split badly: <code>{"t":"mo</code> now and <code>ve"}{"t":"chat"}</code> later. TCP only promises the bytes arrive in order. It does not keep message boundaries. So every protocol on top of TCP needs a way to mark where one message ends: this is called <b>framing</b>. HTTP uses a blank line, WebSocket uses a length in its header, and NGA1 uses a 4-byte length in front.</p></div>
+
+    <h3>TCP_NODELAY</h3>
+    <p>We call <code>setOption(StandardSocketOptions.TCP_NODELAY, true)</code> on the server and <code>setTcpNoDelay(true)</code> in the client. This turns off <b>Nagle's algorithm</b>, which normally waits a little to bundle small packets together. For a game, a move is small and must go immediately, so we turn the waiting off.</p>
+  </div>
+</section>
+
+<!-- 2 sniff -->
+<section class="band chapter" id="sniff">
+  <div class="wrap">
+    <div class="num">Chapter 2</div>
+    <h2>One port, three protocols: protocol sniffing</h2>
+    <div class="simple"><b class="t">In simple words</b><p>Like a receptionist who answers the phone and decides by the first word whether to put you through to sales or support. Our server looks at the first 4 bytes of every new connection and decides which language the client speaks.</p></div>
+    <table class="stack">
+      <thead><tr><th>First 4 bytes</th><th>Protocol</th><th>Who uses it</th></tr></thead>
+      <tr><td><code>N G A 1</code></td><td>RAW: our NGA1 length-prefixed protocol</td><td>Terminal client, bot swarm</td></tr>
+      <tr><td>anything else, e.g. <code>G E T ␠</code></td><td>HTTP. If the request asks for <code>/ws</code> with <code>Upgrade: websocket</code>, it switches to WebSocket</td><td>Browsers and phones</td></tr>
+    </table>
+    <p>In the code, each connection has a <code>mode</code>: <code>SNIFF</code> → <code>HTTP</code> or <code>RAW</code>, and HTTP can become <code>WEBSOCKET</code>. See <code>Connection.decode()</code>: <code>if (in.remaining() &lt; 4) return;</code> means “wait until at least 4 bytes have arrived before deciding”.</p>
+    <p><b>Why bother?</b> One port is simpler: one firewall rule, one address to share, and no need to run separate servers. Real systems do the same, for example servers that accept both HTTP/1.1 and HTTP/2 on one port.</p>
+  </div>
+</section>
+
+<!-- 3 HTTP -->
+<section class="band chapter" id="http">
+  <div class="wrap">
+    <div class="num">Chapter 3</div>
+    <h2>HTTP/1.1: written by hand</h2>
+    <div class="simple"><b class="t">In simple words</b><p>HTTP is plain text with a fixed shape: one line saying what you want, some “Name: value” lines, then an empty line. The server answers in the same shape. We wrote this ourselves without any web framework.</p></div>
+
+    <h3>What the phone sends (a real request)</h3>
+<pre><span class="h">GET /r/KXQP HTTP/1.1</span>          <span class="c">← request line: method, path, version</span>
+Host: 192.168.1.5:8080         <span class="c">← headers, one per line</span>
+User-Agent: Mozilla/5.0 (Android …)
+Accept: text/html
+                               <span class="c">← empty line (\r\n\r\n) = end of the request</span></pre>
+    <h3>How we read it (<code>Connection.decodeHttpHead</code> → <code>Http.handle</code>)</h3>
+    <ol>
+      <li>Look for the 4 bytes <code>\r\n\r\n</code> (the empty line). Not there yet? Wait for more bytes. That is framing again.</li>
+      <li>If the head grows over <b>16 KB</b> without an empty line, close the connection (protection against junk).</li>
+      <li>Split the request line into 3 parts. Not 3 parts, or not <code>HTTP/…</code>? Answer <b>400 Bad Request</b>.</li>
+      <li>Only <code>GET</code> is allowed. Anything else gets <b>405 Method Not Allowed</b>.</li>
+      <li>Parse the path with <code>java.net.URI</code>, which separates path and query for us.</li>
+      <li>Pick the route.</li>
+    </ol>
+    <h3>Our routes</h3>
+    <table class="stack">
+      <thead><tr><th>Path</th><th>Answer</th></tr></thead>
+      <tr><td><code>/</code></td><td>200 with <code>index.html</code> (the game)</td></tr>
+      <tr><td><code>/control</code></td><td>200 with <code>control.html</code> (its data still needs the password)</td></tr>
+      <tr><td><code>/r/KXQP</code></td><td><b>302 Found</b>, <code>Location: /?room=KXQP</code> (the invite link)</td></tr>
+      <tr><td><code>/dashboard</code></td><td>302 to <code>/control</code> (old address)</td></tr>
+      <tr><td><code>/ws</code></td><td><b>101 Switching Protocols</b> if it has <code>Upgrade: websocket</code>, else <b>426 Upgrade Required</b></td></tr>
+      <tr><td><code>/api/rooms</code>, <code>/api/leaderboard</code></td><td>200 with JSON data</td></tr>
+      <tr><td>any other path, e.g. <code>/css/game.css</code></td><td>The file from the <code>web/</code> folder, or <b>404 Not Found</b></td></tr>
+      <tr><td><code>/../build.ps1</code></td><td><b>403 Forbidden</b>: trying to escape the web folder</td></tr>
+    </table>
+
+    <h3>What we send back</h3>
+<pre><span class="h">HTTP/1.1 302 Found</span>
+Content-Type: text/plain
+Content-Length: 0               <span class="c">← how many body bytes follow (framing for the body)</span>
+Cache-Control: no-store
+X-Content-Type-Options: nosniff <span class="c">← security headers</span>
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Server: NeonGrid-NIO/1.0
+Connection: close               <span class="c">← one request per connection, then we close</span>
+Location: /?room=KXQP
+</pre>
+    <div class="grid2">
+      <div class="card"><b class="t">Status codes, simply</b>2xx = OK · 3xx = go somewhere else · 4xx = you (the client) did something wrong · 5xx = the server failed. We use 101, 200, 302, 400, 403, 404, 405, 426 and 500.</div>
+      <div class="card"><b class="t">Content-Type</b>Tells the browser what the bytes are, chosen from the file extension: <code>.html</code> → <code>text/html</code>, <code>.js</code> → <code>application/javascript</code>, <code>.css</code> → <code>text/css</code>. Unknown → <code>application/octet-stream</code>.</div>
+      <div class="card"><b class="t">Files are read with FileChannel</b>The same NIO channel-and-ByteBuffer model as sockets: <code>FileChannel.open</code> → <code>read(buffer)</code> → <code>flip()</code>.</div>
+      <div class="card"><b class="t">Path traversal blocked</b>We resolve the path, <code>normalize()</code> it (which removes <code>..</code>), and check it still starts with the web folder. If not: 403, and it is logged as a security event.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 WebSocket -->
+<section class="band chapter" id="ws">
+  <div class="wrap">
+    <div class="num">Chapter 4</div>
+    <h2>WebSocket: a two-way live channel</h2>
+    <div class="simple"><b class="t">In simple words</b><p>Plain HTTP is like sending letters: the browser asks, the server answers, done. The server can never speak first. A game needs the server to push “your opponent moved” at any moment. WebSocket starts as an HTTP request and then <b>upgrades</b> the same TCP connection into an open two-way line that stays up for the whole game.</p></div>
+
+    <h3>Step 1: the upgrade handshake</h3>
+    <p>The browser runs <code>new WebSocket("ws://192.168.1.5:8080/ws")</code> (see <code>net.js</code>), which sends:</p>
+<pre>GET /ws HTTP/1.1
+Host: 192.168.1.5:8080
+<span class="h">Upgrade: websocket</span>
+Connection: Upgrade
+<span class="h">Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==</span>   <span class="c">← random, new every time</span>
+Sec-WebSocket-Version: 13</pre>
+    <p>The server must prove it really speaks WebSocket. It takes the key, glues a fixed magic string from the standard (RFC 6455) onto it, hashes it with SHA-1 and encodes the result in Base64:</p>
+<pre>accept = Base64( SHA-1( key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11" ) )
+       = <span class="g">s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</span>          <span class="c">← for the example key above</span></pre>
+<pre><span class="h">HTTP/1.1 101 Switching Protocols</span>
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</pre>
+    <p>From this point the same TCP connection carries WebSocket frames, not HTTP. In the code: <code>Http.upgrade()</code> sends this and sets <code>c.mode = Mode.WEBSOCKET</code>. The key proof is <code>WebSocket.acceptKey()</code>, 3 lines.</p>
+    <p><b>Is the accept key security?</b> No. It only proves the server understood the WebSocket request, so an ordinary web server can't be tricked into accepting one by accident. Our security is Member E's HMAC layer on top.</p>
+
+    <h3>Step 2: frames (how a message is packed)</h3>
+    <p>Real example from the standard: the browser sends the text <b>Hello</b>.</p>
+<pre><span class="h">81</span> <span class="g">85</span> 37 fa 21 3d  7f 9f 4d 51 58
+│  │  └─ mask key ─┘  └─ masked "Hello" ┘
+│  └ 85 = 1000 0101 → MASK bit = 1, length = 5
+└ 81 = 1000 0001 → FIN = 1 (last piece), opcode 1 = text</pre>
+    <table class="stack">
+      <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+      <tr><td>FIN bit</td><td>1 = this is the last (or only) piece of the message. 0 = more pieces follow (<b>fragmentation</b>; we glue them back together).</td></tr>
+      <tr><td>Opcode</td><td>1 text · 2 binary · 0 continuation · 8 close · 9 ping · 10 (A) pong</td></tr>
+      <tr><td>Length</td><td>0–125: the length itself. <b>126</b>: the real length is in the next 2 bytes (up to 65,535). <b>127</b>: the next 8 bytes.</td></tr>
+      <tr><td>Mask key</td><td>4 random bytes. Every client-to-server frame <b>must</b> be masked.</td></tr>
+      <tr><td>Payload</td><td>Each byte XORed with the mask key, cycling through the 4 bytes.</td></tr>
+    </table>
+    <p><b>Unmasking, worked out:</b> <code>7f XOR 37 = 48</code> = “H”, <code>9f XOR fa = 65</code> = “e”, <code>4d XOR 21 = 6c</code> = “l”, <code>51 XOR 3d = 6c</code> = “l”, <code>58 XOR 37 = 6f</code> = “o”. Our loop does exactly this: <code>payload[i] = in.get(dataAt + i) ^ mask[i % 4]</code>.</p>
+    <p><b>Why mask at all?</b> Not for secrecy; the key is sent right next to the data. It stops a malicious web page from crafting bytes that confuse old proxy servers in the middle (cache poisoning). That's why only browser-to-server frames are masked. Our server's frames are not: “Hello” from the server is just <code>81 05 48 65 6c 6c 6f</code>. If a client sends an unmasked frame, we close the connection as the standard requires.</p>
+
+    <h3>When a frame arrives in pieces</h3>
+    <p><code>WebSocket.decode()</code> first checks whether the whole frame is in the buffer. If not, it returns <code>null</code> without consuming anything, <code>compact()</code> keeps the partial bytes, and the next read adds the rest. Frames bigger than <b>64 KB</b> are refused.</p>
+
+    <h3>Ping, pong, close</h3>
+    <p>A ping (opcode 9) gets an automatic pong (opcode A) with the same data, to check the line is alive. A close (opcode 8) is answered with a close, then the TCP connection is closed.</p>
+  </div>
+</section>
+
+<!-- 5 NGA1 -->
+<section class="band chapter" id="raw">
+  <div class="wrap">
+    <div class="num">Chapter 5</div>
+    <h2>NGA1: our own length-prefixed protocol</h2>
+    <div class="simple"><b class="t">In simple words</b><p>The simplest possible framing: before each message, write how long it is. The receiver reads the 4-byte number first, then waits until exactly that many bytes have arrived. Java clients don't need HTTP or WebSocket, so they use this.</p></div>
+<pre><span class="c">// first bytes of the connection, once</span>
+4E 47 41 31                     <span class="c">"NGA1": the magic word that tells the sniffer “RAW”</span>
+<span class="c">// then every message</span>
+<span class="h">00 00 00 0C</span>  {"t":"ping"}        <span class="c">length 12 (0x0C, big-endian int) + 12 bytes of UTF-8 JSON</span></pre>
+    <p>On the server (<code>Connection.decode</code>, case RAW): peek the length with <code>in.getInt(in.position())</code>, which reads <i>without</i> moving the position. Is the length invalid (0 or over 64 KB)? Close the connection. Are fewer than <code>4 + length</code> bytes here? Return and wait. Otherwise take the message.</p>
+    <p>On the client: <code>out.writeInt(b.length); out.write(b);</code> to send, and <code>in.readInt()</code> then <code>in.readFully(...)</code> to receive.</p>
+    <p><b>Why not just put a newline after each message?</b> That needs care if a message ever contains a newline, and you have to scan every byte. A length prefix is exact and fast.</p>
+  </div>
+</section>
+
+<!-- 6 client -->
+<section class="band chapter" id="client">
+  <div class="wrap">
+    <div class="num">Chapter 6</div>
+    <h2>The terminal client: blocking java.net.Socket</h2>
+    <div class="simple"><b class="t">In simple words</b><p>Lecture 2 style: a <code>Socket</code> whose methods <b>block</b>, meaning the thread stops and waits until something happens. Because one waiting thread can't do two things at once, the client needs <b>three threads</b>.</p></div>
+    <table class="stack">
+      <thead><tr><th>Thread</th><th>What it waits for</th></tr></thead>
+      <tr><td><code>main</code></td><td>The keyboard: <code>stdin.readLine()</code> blocks until you press Enter.</td></tr>
+      <tr><td><code>socket-reader</code></td><td>The server: <code>in.readInt()</code> blocks until 4 bytes arrive.</td></tr>
+      <tr><td><code>heartbeat</code></td><td>Sleeps 5 seconds, then sends a ping so the server knows we're alive.</td></tr>
+    </table>
+    <p>Two threads can send at the same time (keyboard and heartbeat), so sending is <code>synchronized</code>: otherwise two messages could be written into each other, and the message counter could be used twice.</p>
+    <h3>What happens when it starts</h3>
+    <ol>
+      <li>No IP given? Ask the LAN by UDP broadcast (Member D's <code>LanScanner</code>).</li>
+      <li><code>socket.connect(address, 4000)</code>: TCP handshake, giving up after 4 seconds.</li>
+      <li>Send the 4 bytes <code>NGA1</code>, then a plain <code>hello</code> message.</li>
+      <li>Read the <code>welcome</code>: the secure channel is ready.</li>
+      <li>Start the reader and heartbeat threads, then wait for keyboard commands.</li>
+    </ol>
+    <h3>Blocking vs NIO: the comparison examiners love</h3>
+    <table class="stack">
+      <thead><tr><th></th><th>Terminal client (blocking)</th><th>Server (NIO, Member A)</th></tr></thead>
+      <tr><td>Classes</td><td><code>Socket</code>, <code>DataInputStream</code></td><td><code>SocketChannel</code>, <code>Selector</code>, <code>ByteBuffer</code></td></tr>
+      <tr><td>Waiting</td><td>Each read stops its thread</td><td>One thread asks “who is ready?” and only reads those</td></tr>
+      <tr><td>Threads</td><td>One per thing to wait for</td><td>One for all 300 connections</td></tr>
+      <tr><td>Good for</td><td>One connection, simple code</td><td>Many connections</td></tr>
+    </table>
+    <p><b>The proof that both work together:</b> the terminal player and a browser player play in the same room. Different I/O styles, different protocols (NGA1 vs WebSocket), same game. The server doesn't care because both end up as the same JSON messages.</p>
+  </div>
+</section>
+
+<!-- 7 addressing -->
+<section class="band chapter" id="addr">
+  <div class="wrap">
+    <div class="num">Chapter 7</div>
+    <h2>Addresses, invite links and URLs</h2>
+
+    <h3>IP addresses</h3>
+    <ul>
+      <li><b>IPv4</b>: 4 numbers, e.g. <code>192.168.1.5</code> (32 bits). <b>IPv6</b>: longer, e.g. <code>2404:6800:4007::200e</code> (128 bits), because IPv4 ran out.</li>
+      <li><b>Private</b> addresses work only inside a local network: <code>10.x.x.x</code>, <code>172.16–31.x.x</code>, <code>192.168.x.x</code>. Your laptop on Wi-Fi has one of these. <b>Public</b> addresses work on the whole internet.</li>
+      <li><b>Loopback</b> <code>127.0.0.1</code> = <code>localhost</code> = “this same device”.</li>
+    </ul>
+    <div class="simple"><b class="t">Why the invite link can't say “localhost”</b><p>If the QR code said <code>http://localhost:8080/…</code>, the phone would look for a server <i>on the phone itself</i>, and find nothing. The link must contain the laptop's LAN address, like <code>http://192.168.1.5:8080/r/KXQP</code>, which every device on the same Wi-Fi can reach.</p></div>
+
+    <h3>How we find the right LAN address (<code>NetUtil.lanAddresses</code>)</h3>
+    <ol>
+      <li>List every network adapter with <code>NetworkInterface.getNetworkInterfaces()</code>.</li>
+      <li>Skip adapters that are down, loopback or virtual (VMware, VirtualBox, Hyper-V, Docker, WSL), because phones can't reach those.</li>
+      <li>Keep IPv4 addresses that are private (<code>isSiteLocalAddress()</code>) and not link-local (<code>169.254.x.x</code>, which Windows invents when there is no network).</li>
+      <li><b>The trick:</b> “connect” a UDP socket to <code>8.8.8.8:53</code> and ask which local address it would use. For UDP, <code>connect()</code> sends <b>no packet</b>: it only asks the operating system's routing table which adapter leads to the internet. That adapter is the real Wi-Fi one, so its address goes first.</li>
+    </ol>
+    <p>The server builds one invite link per address, plus a localhost one (<code>Lobby.java</code>), and the game shows the first as a link and a QR code. The QR code is just that URL text drawn as a picture; the phone camera reads it back as text.</p>
+
+    <h3>URL, URI, URN</h3>
+    <ul>
+      <li><b>URI</b> (Identifier): any string that names a resource. The general term.</li>
+      <li><b>URL</b> (Locator): a URI that also says <i>where</i> it is and how to get it, e.g. <code>http://192.168.1.5:8080/r/KXQP</code>.</li>
+      <li><b>URN</b> (Name): a URI that only names, with no location, e.g. <code>urn:isbn:0451450523</code> (a book).</li>
+      <li>All URLs are URIs; not all URIs are URLs.</li>
+    </ul>
+    <h3>The parts of a URL, using the tool's best example</h3>
+<pre>https://user@mail.google.com:443/inbox?tab=new&amp;q=hi%20there#top
+└─┬─┘   └┬─┘ └──────┬──────┘ └┬┘└─┬──┘└────────┬─────────┘ └┬┘
+scheme userinfo    host     port path        query       fragment</pre>
+    <table class="stack">
+      <thead><tr><th>Part</th><th>Meaning</th><th>Our invite link</th></tr></thead>
+      <tr><td>scheme</td><td>Which protocol</td><td><code>http</code></td></tr>
+      <tr><td>host</td><td>Which machine, by name or IP</td><td><code>192.168.1.5</code></td></tr>
+      <tr><td>port</td><td>Which program on that machine. Missing? The scheme's default: http 80, https 443</td><td><code>8080</code></td></tr>
+      <tr><td>path</td><td>Which resource</td><td><code>/r/KXQP</code></td></tr>
+      <tr><td>query</td><td>Extra <code>name=value</code> pairs after <code>?</code>, joined with <code>&amp;</code></td><td>after the redirect: <code>room=KXQP</code></td></tr>
+      <tr><td>fragment</td><td>A place inside the page, after <code>#</code>. Never sent to the server</td><td>none</td></tr>
+    </table>
+    <p><b>URL encoding:</b> some characters can't appear in a URL, so they are written as <code>%</code> plus hex: a space is <code>%20</code> (or <code>+</code> in a query). Our <code>parseQuery()</code> decodes them with <code>URLDecoder</code>, so <code>q=hi%20there</code> becomes <code>q = "hi there"</code>.</p>
+
+    <h3>The invite link, step by step</h3>
+    <ol>
+      <li>The phone opens <code>http://192.168.1.5:8080/r/KXQP</code>.</li>
+      <li>The server cleans the code (letters and digits only, uppercase), then answers <code>302 Found</code> with <code>Location: /?room=KXQP</code>.</li>
+      <li>The browser follows the redirect automatically and loads the game page.</li>
+      <li>The game's JavaScript reads <code>room=KXQP</code> from the address with <code>URLSearchParams</code> and joins that room.</li>
+    </ol>
+    <p><b>Why a short /r/ link and a redirect?</b> It's shorter (a smaller, easier-to-scan QR code), and the server stays free to change where it points later without breaking links already shared.</p>
+
+    <h3>The URL anatomy tool (Control Room)</h3>
+    <p><code>Http.urlAnatomy()</code> uses <code>java.net.URI</code> to split any URL into the parts above. If the port is missing it asks <code>java.net.URL.getDefaultPort()</code>, which knows the defaults. It also says whether the input is a URL, a URN (an “opaque” URI, e.g. <code>urn:…</code> or <code>mailto:…</code>) or a relative reference, and splits the host into the DNS hierarchy (next chapter). In the demo, try <code>https://user@mail.google.com/inbox?tab=new&amp;q=hi%20there#top</code>: it shows every part at once.</p>
+  </div>
+</section>
+
+<!-- 8 DNS -->
+<section class="band chapter" id="dns">
+  <div class="wrap">
+    <div class="num">Chapter 8</div>
+    <h2>DNS: the internet's phone book</h2>
+    <div class="simple"><b class="t">In simple words</b><p>People remember names (<code>google.com</code>); computers need numbers (<code>142.250.x.x</code>). DNS turns names into IP addresses (<b>forward lookup</b>) and IP addresses back into names (<b>reverse lookup</b>).</p></div>
+
+    <h3>The name hierarchy (read from the right)</h3>
+<pre>mail.google.com<span class="h">.</span>
+│    │      │  └ root  "."  (the very top, usually hidden)
+│    │      └── TLD    com  (top-level domain: com, org, lk …)
+│    └───────── SLD    google  (the registered name)
+└────────────── subdomain  mail</pre>
+    <p>The URL tool shows exactly this split for any host you type.</p>
+
+    <h3>How a lookup travels</h3>
+    <ol>
+      <li>Check the local cache (browser, operating system). Found? Done.</li>
+      <li>Ask the configured resolver (usually your router or ISP).</li>
+      <li>The resolver asks a <b>root server</b>: “who handles .com?”</li>
+      <li>It asks the <b>.com TLD server</b>: “who handles google.com?”</li>
+      <li>It asks Google's <b>authoritative server</b>, which gives the final answer.</li>
+      <li>The answer is cached for a while, so the next lookup is instant.</li>
+    </ol>
+
+    <h3>Our DNS code</h3>
+    <table class="stack">
+      <thead><tr><th>What</th><th>Java call</th><th>Where</th></tr></thead>
+      <tr><td>Forward lookup: all addresses for a name, IPv4 and IPv6</td><td><code>InetAddress.getAllByName(host)</code></td><td><code>Http.dnsLookup</code> (Control Room DNS tool)</td></tr>
+      <tr><td>Reverse lookup: name for an address</td><td><code>addr.getCanonicalHostName()</code></td><td>The same tool, and <code>Reactor.lookupHostAsync</code> for every new connection</td></tr>
+      <tr><td>IPv4 or IPv6?</td><td><code>a instanceof Inet4Address</code></td><td><code>Http.dnsLookup</code></td></tr>
+    </table>
+    <div class="simple"><b class="t">The key design point: DNS runs on a worker thread</b><p>A DNS lookup can take seconds, and the Java call <b>blocks</b> until it gets an answer. If the single selector thread did that, every player would freeze. So all lookups are sent to the worker thread pool (Member C's part), and the result comes back later. The DNS tool even shows which thread did it, e.g. <code>resolvedOn: arena-worker-2</code>.</p></div>
+    <p><b>Why one name has many addresses:</b> big sites use several servers (load balancing and backup), and most have both IPv4 and IPv6. That's why <code>getAllByName</code> returns a list.</p>
+    <p><b>Why the reverse name looks different:</b> reverse-resolving a Google address may give a name like <code>…1e100.net</code>, not <code>google.com</code>. Forward and reverse records are separate and don't have to match. For a laptop on the LAN, reverse lookup often just gives the IP back, because home routers rarely have reverse records.</p>
+    <p><b>Input check:</b> before looking anything up, the host must match <code>^[A-Za-z0-9.\-:]{1,253}$</code> (253 characters is the longest legal domain name), so nobody can send junk to the DNS resolver.</p>
+    <p><b>Same as the command line:</b> our tool does what <code>nslookup google.com</code> does in a terminal.</p>
+  </div>
+</section>
+
+<!-- script -->
+<section class="band chapter" id="script" style="background:var(--soft)">
+  <div class="wrap">
+    <div class="num">Your 2 minutes</div>
+    <h2>The demo script, word for word</h2>
+    <p>Before you start: the game tab is on the home screen, the Control Room is unlocked, and the phone is on the same Wi-Fi with the camera open. Grey text is what you do; the rest is what you say.</p>
+    <div class="script">
+      <div class="line"><span class="tm">0:00</span><div><span class="act">Stand by the laptop, game tab showing.</span><q>My part is how the data actually travels: TCP, the protocols on top of it, the invite link and DNS. All of it is written by hand with java.net and NIO, with no web framework.</q></div></div>
+      <div class="line"><span class="tm">0:10</span><div><span class="act">Click Play a Friend → Create room.</span><q>When I create a room, the server finds this laptop's Wi-Fi address with NetworkInterface, and builds an invite URL with that address, port 8080 and the room code. The QR code is just that URL.</q></div></div>
+      <div class="line"><span class="tm">0:25</span><div><span class="act">Scan the QR with the phone, open the link, hold the phone up.</span><q>The phone opens a TCP connection to port 8080. The first bytes are “GET”, so the server knows it's HTTP. The path /r/ and the code gets a 302 redirect to /?room=CODE, and the page reads the room code from the query string.</q></div></div>
+      <div class="line"><span class="tm">0:45</span><div><span class="act">Make one move on the laptop, one on the phone.</span><q>Then the page asks to upgrade the same connection to a WebSocket. Our server answers 101 Switching Protocols with the SHA-1 accept key, and from then on moves travel both ways instantly as WebSocket frames.</q></div></div>
+      <div class="line"><span class="tm">1:00</span><div><span class="act">Control Room → Packet capture. Tick “hide heartbeats”, type your name in the filter, click a move row.</span><q>This is our server-side capture. Here is the plain hello and welcome, then every message with its sequence number and signature. TCP gives us a stream of bytes with no boundaries, so each protocol needs framing: HTTP ends with a blank line, WebSocket has a length in its header, and our NGA1 protocol puts a 4-byte length in front.</q></div></div>
+      <div class="line"><span class="tm">1:25</span><div><span class="act">Control Room → UDP · URL · DNS. Paste the long example URL, click Parse.</span><q>The URL tool uses java.net.URI to split a URL into scheme, user info, host, port, path, query and fragment. The port was missing, so java.net.URL gave the default, 443.</q></div></div>
+      <div class="line"><span class="tm">1:40</span><div><span class="act">Type google.com in DNS lookup, click Resolve.</span><q>DNS lookup with InetAddress: IPv4 and IPv6 addresses, plus the reverse name. Lookups block, so they run on a worker thread, shown here, never on the selector thread.</q></div></div>
+      <div class="line"><span class="tm">1:55</span><div><span class="act">Click Leave in the game.</span><q>Now Member C will show how that worker thread pool runs our AI.</q></div></div>
+    </div>
+    <p style="margin-top:14px">Keep this URL ready to paste: <code>https://user@mail.google.com/inbox?tab=new&amp;q=hi%20there#top</code>. If there is no internet in the room, resolve <code>localhost</code> instead and say “normally this would go out to the DNS servers”.</p>
+    <p><b>If they ask to see the code</b> (30 seconds): open <code>Http.java</code> and show <code>handle()</code> (the routes and the 302), then <code>WebSocket.acceptKey()</code> (3 lines). That is enough.</p>
+  </div>
+</section>
+
+<!-- code tour -->
+<section class="band chapter" id="code">
+  <div class="wrap">
+    <div class="num">Code tour</div>
+    <h2>Where everything is in your files</h2>
+    <table class="stack">
+      <thead><tr><th>File · method</th><th>What to say about it</th></tr></thead>
+      <tr><td><code>Connection.decode()</code></td><td>The sniffer: <code>SNIFF</code> waits for 4 bytes; <code>NGA1</code> means RAW, anything else means HTTP. Then each mode has its own framing.</td></tr>
+      <tr><td><code>Connection.decodeHttpHead()</code></td><td>Finds <code>\r\n\r\n</code>; waits if it isn't there yet; refuses heads over 16 KB.</td></tr>
+      <tr><td><code>Http.handle()</code></td><td>Request line → headers → only GET → <code>new URI(path)</code> → routes. <code>/ws</code> → upgrade, <code>/r/</code> → 302.</td></tr>
+      <tr><td><code>Http.upgrade()</code></td><td>Writes the 101 response and switches the connection's mode to WEBSOCKET.</td></tr>
+      <tr><td><code>Http.serveFile()</code></td><td><code>normalize()</code> + <code>startsWith(webRoot)</code> blocks <code>../</code> (403). Reads the file with <code>FileChannel</code>.</td></tr>
+      <tr><td><code>Http.respond()</code></td><td>Builds the status line and headers by hand, including <code>Content-Length</code> and the security headers, then closes after sending.</td></tr>
+      <tr><td><code>Http.urlAnatomy()</code></td><td><code>java.net.URI</code> parts, the default port from <code>java.net.URL</code>, URL vs URN, the DNS hierarchy.</td></tr>
+      <tr><td><code>Http.dnsLookup()</code></td><td>Validates the name, <code>getAllByName</code>, IPv4/IPv6, <code>getCanonicalHostName</code>, timing and thread name.</td></tr>
+      <tr><td><code>Http.parseQuery()</code></td><td>Splits <code>a=1&amp;b=2</code> and decodes <code>%20</code> with <code>URLDecoder</code>.</td></tr>
+      <tr><td><code>WebSocket.acceptKey()</code></td><td>Base64(SHA-1(key + GUID)).</td></tr>
+      <tr><td><code>WebSocket.decode()</code></td><td>FIN, opcode, MASK, length 126/127, unmask with XOR, return null if the frame is incomplete.</td></tr>
+      <tr><td><code>WebSocket.encode()</code></td><td>Server frames: no mask, length in 1, 2 or 8 bytes.</td></tr>
+      <tr><td><code>Connection.onWebSocketFrame()</code></td><td>Text → message; fragments glued; ping → pong; close → close.</td></tr>
+      <tr><td><code>NetUtil.lanAddresses()</code></td><td>Adapters → private IPv4 → skip virtual → the UDP connect trick puts the real one first.</td></tr>
+      <tr><td><code>ConsoleClient.main / run</code></td><td><code>connect()</code> = handshake; NGA1 magic; hello; three threads; <code>writeFrame</code>/<code>readFrame</code> with a length prefix.</td></tr>
+      <tr><td><code>Reactor.lookupHostAsync()</code></td><td>Reverse DNS of each new client on a worker; the result shows in Connections &amp; rooms.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- QA -->
+<section class="band chapter" id="qa">
+  <div class="wrap">
+    <div class="num">Self-test</div>
+    <h2>Questions examiners may ask, with answers</h2>
+    <p>Read the question, answer it out loud, then open it to check.</p>
+    <div class="qa-bar"><button class="primary" id="openAll" type="button">Show all answers</button><button id="closeAll" type="button">Hide all answers</button></div>
+    <div id="qa-list"></div>
+  </div>
+</section>
+
+<section class="band chapter" id="nums" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Numbers to remember</h2>
+    <div class="nums">
+      <div><b>8080</b><span>TCP port: HTTP, WebSocket and NGA1</span></div>
+      <div><b>8888</b><span>UDP discovery port (Member D)</span></div>
+      <div><b>101</b><span>Switching Protocols: the WebSocket upgrade</span></div>
+      <div><b>302</b><span>Found: the /r/CODE invite redirect</span></div>
+      <div><b>403</b><span>Forbidden: path traversal blocked</span></div>
+      <div><b>426</b><span>Upgrade Required: /ws without an upgrade</span></div>
+      <div><b>4 bytes</b><span>“NGA1” magic, and every NGA1 length prefix</span></div>
+      <div><b>126 / 127</b><span>WebSocket: the length is in the next 2 / 8 bytes</span></div>
+      <div><b>64 KB</b><span>Largest message we accept</span></div>
+      <div><b>16 KB</b><span>Largest HTTP header we accept</span></div>
+      <div><b>10 s / 45 s</b><span>Idle timeout: HTTP / game connections</span></div>
+      <div><b>4 s</b><span>Terminal client's connect timeout</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const QA = [
+ ["The basics", [
+  ["What is your part, in one sentence?", "How data travels between players and the server: the TCP connections, the protocols we wrote on top of TCP (HTTP, WebSocket and our NGA1 format), the invite links and URLs, and DNS lookups."],
+  ["Which Java classes from java.net did you use?", "Socket and InetSocketAddress in the terminal client; URI, URL and URLDecoder for links; InetAddress, Inet4Address and NetworkInterface for addresses and DNS; DatagramSocket for the LAN-address trick. The server's sockets are NIO channels, which is Member A's part."],
+  ["Why did you write HTTP yourself instead of using a library?", "The assignment is about network programming, so we wanted to show the protocol itself: the request line, headers, status codes and Content-Length. It also had to run on the same NIO selector as everything else, and the JDK's built-in HTTP server uses its own threads."],
+  ["What is the difference between TCP and UDP?", "TCP is connection-based and reliable: a handshake first, then bytes arrive complete and in order. UDP sends single packets with no connection: faster, but packets can be lost or reordered. We use TCP for the game and UDP only for LAN discovery."]
+ ]],
+ ["TCP", [
+  ["Explain the three-way handshake.", "SYN from the client, SYN-ACK from the server, ACK from the client. After that the connection is open. In our code the OS does it: on the client inside socket.connect(), and on the server accept() returns only after it has finished."],
+  ["How does the server know a client disconnected?", "The client's operating system sends FIN. Our read then returns -1, and we close the connection and tell the game (the player gets a 30-second grace period to come back). If a client just vanishes, the idle timeout closes it after 45 seconds."],
+  ["What does 'TCP is a stream' mean, and why does it matter?", "TCP keeps the bytes in order but not the message boundaries. Two messages may arrive glued together, or one may arrive in pieces. So every protocol needs framing to find where a message ends. HTTP uses a blank line, WebSocket a length in its header, NGA1 a 4-byte length prefix."],
+  ["What happens if half a message arrives?", "The decoder sees it is incomplete and returns without consuming it. compact() keeps those bytes at the start of the buffer, and the next read appends the rest. Then the whole message is processed."],
+  ["What is TCP_NODELAY and why do you use it?", "It turns off Nagle's algorithm, which delays small packets to send them together. Game moves are small and must arrive immediately, so we turn it off on both server and client."],
+  ["How can one port 8080 hold hundreds of connections?", "A connection is identified by four values: client IP, client port, server IP, server port. Every client uses a different client port (an ephemeral port chosen by its OS), so every connection is different even though the server port is the same."],
+  ["Is your 'seq' field the same as TCP's sequence number?", "No. TCP's sequence numbers count bytes and are handled by the operating system to keep bytes in order. Our seq counts application messages and is used for replay protection (Member E)."]
+ ]],
+ ["Protocols on one port", [
+  ["How does one port speak three protocols?", "Protocol sniffing: the server reads the first 4 bytes of a new connection. NGA1 means our RAW protocol; anything else is treated as HTTP, and an HTTP request to /ws with Upgrade: websocket switches the connection to WebSocket."],
+  ["Why not use three different ports?", "One port is simpler for users and firewalls: one address to share and one rule to allow. It also shows that protocols are just agreed byte formats on top of the same TCP connection."],
+  ["Why do the Java clients use NGA1 instead of WebSocket?", "They don't need it. WebSocket exists for browsers, which can't open raw TCP sockets. A 4-byte length prefix is the simplest correct framing, and it shows the idea of framing clearly."]
+ ]],
+ ["HTTP", [
+  ["What does an HTTP request look like?", "A request line (method, path, version, e.g. GET /r/KXQP HTTP/1.1), then headers like Host: 192.168.1.5:8080, one per line, then an empty line. GET requests have no body."],
+  ["How do you know where the HTTP request ends?", "We look for the bytes \\r\\n\\r\\n, the empty line. Until it arrives we wait. If more than 16 KB come in without it, we close the connection."],
+  ["Which status codes do you use, and when?", "200 OK for pages and JSON; 101 for the WebSocket upgrade; 302 for the invite redirect; 400 for a malformed request; 403 for path traversal; 404 for a missing file; 405 for methods other than GET; 426 when /ws is requested without an upgrade; 500 if reading a file fails."],
+  ["What is Content-Length for?", "It's the framing for the body: it tells the browser exactly how many bytes of body follow the headers, so it knows when the response is complete."],
+  ["Why do you send Connection: close?", "To keep the server simple: one request per connection, then close. The cost is a new TCP handshake for each file. An improvement would be HTTP keep-alive, reusing the connection. It doesn't matter for the game itself, because the game runs over one long-lived WebSocket."],
+  ["What is path traversal and how do you stop it?", "A request like /../build.ps1 tries to climb out of the web folder to read other files. We resolve and normalize() the path, which removes the .., and check it still starts with the web folder. If not, we answer 403 and log a security event."],
+  ["Why only GET?", "The browser only needs to fetch pages, files and small JSON data. Everything else, like moves and chat, goes over the WebSocket. Fewer methods also means less to attack."],
+  ["What are the security headers?", "nosniff stops the browser guessing a different file type; X-Frame-Options: DENY stops other sites putting our page in a frame (clickjacking); Referrer-Policy: no-referrer doesn't leak our URLs; Cache-Control: no-store means pages are always fresh."]
+ ]],
+ ["WebSocket", [
+  ["Why do you need WebSocket at all?", "With HTTP only the browser can start a conversation. In a game the server must push updates the moment the opponent moves. WebSocket keeps one TCP connection open so both sides can send at any time."],
+  ["Explain the WebSocket handshake.", "The browser sends a normal GET /ws with Upgrade: websocket and a random Sec-WebSocket-Key. The server replies 101 Switching Protocols with Sec-WebSocket-Accept = Base64(SHA-1(key + a fixed GUID from RFC 6455)). After that the same connection carries WebSocket frames."],
+  ["Is the Sec-WebSocket-Accept key a security feature?", "No. It only proves the server really understood the WebSocket request, so a normal HTTP server or cache can't accidentally accept one. Our real security is the HMAC signing done by Member E."],
+  ["What is inside a WebSocket frame?", "Byte 1: the FIN bit (is this the last piece?) and the opcode (1 text, 2 binary, 8 close, 9 ping, A pong, 0 continuation). Byte 2: the MASK bit and a length. If the length is 126 the real length is in the next 2 bytes; if 127, the next 8 bytes. Then a 4-byte mask key (client frames only), then the payload."],
+  ["Why are client frames masked?", "Not for secrecy, since the key travels with the data. It stops a malicious web page from crafting bytes that old proxies could misread as HTTP and cache (cache poisoning). The standard requires clients to mask and servers not to. We close the connection if a client frame isn't masked."],
+  ["How do you unmask?", "XOR each payload byte with the mask byte at position i mod 4. For example 7f XOR 37 = 48, which is 'H'."],
+  ["What is fragmentation?", "A message can be split over several frames: the first has FIN = 0, continuation frames have opcode 0, and the last has FIN = 1. We collect the pieces and join them, with a 64 KB total limit."],
+  ["What do ping and pong do?", "Ping checks the connection is still alive; the receiver must answer with a pong carrying the same data. Our server answers pings automatically."],
+  ["What's the difference between ws:// and wss://?", "wss:// is WebSocket inside TLS, i.e. encrypted, like https. We use ws:// on the LAN; our page automatically chooses wss:// if it's ever served over https."]
+ ]],
+ ["Blocking client", [
+  ["Why does the terminal client use blocking sockets when the server uses NIO?", "To show both models from the lectures, and that they work together. One connection doesn't need NIO; blocking code is simpler to read. The terminal player and a browser player can play in the same room."],
+  ["Why does the client need three threads?", "Each blocking call stops its thread. The main thread waits for the keyboard, the reader thread waits for server messages, and the heartbeat thread sends a ping every 5 seconds. One thread couldn't wait for the keyboard and the network at the same time."],
+  ["Why is sending synchronized in the client?", "Two threads can send at once (keyboard commands and heartbeats). Without synchronization their bytes could be mixed together, and the message sequence counter could be used twice."],
+  ["What does readInt() do exactly?", "It blocks until 4 bytes have arrived and reads them as one big-endian int: the message length. Then readFully() blocks until exactly that many bytes are there."]
+ ]],
+ ["Addresses and URLs", [
+  ["What's the difference between a URL, a URI and a URN?", "A URI identifies a resource. A URL is a URI that also gives its location and how to get it, like http://192.168.1.5:8080/r/KXQP. A URN only names it, like urn:isbn:0451450523. All URLs are URIs, but not all URIs are URLs."],
+  ["Name the parts of a URL.", "Scheme (http), user info (optional), host (a name or IP), port (default 80 for http, 443 for https), path, query (after ?, name=value pairs joined by &) and fragment (after #, never sent to the server)."],
+  ["Why can't the invite link use localhost?", "localhost means 'this same device'. On the phone it would point to the phone, not the laptop. The link must use the laptop's private LAN IP so every device on the same Wi-Fi can reach it."],
+  ["How do you find the laptop's LAN IP?", "We list the network adapters with NetworkInterface, keep private IPv4 addresses, skip loopback, link-local (169.254) and virtual adapters, and then 'connect' a UDP socket to 8.8.8.8:53 to ask the OS which adapter leads to the internet. That one goes first."],
+  ["Doesn't connecting to 8.8.8.8 send data to Google?", "No. For UDP, connect() sends no packet at all. It just asks the operating system's routing table which local address would be used. It even works offline, as long as a route exists."],
+  ["What are private IP addresses?", "Addresses for local networks that aren't routed on the internet: 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. Many homes reuse the same ones; a router translates to one public address (NAT)."],
+  ["Why use a /r/CODE link with a redirect instead of linking straight to /?room=CODE?", "It's shorter, so the QR code is smaller and scans more easily, and the server controls where it points, so we can change the target later without breaking shared links. It also shows the 3xx redirect from HTTP."],
+  ["What does 302 mean exactly?", "'Found': the resource is temporarily at another address, given in the Location header. The browser automatically requests that address. 301 would mean moved permanently, and browsers may cache it."],
+  ["What is URL encoding?", "Characters that aren't allowed in URLs are written as % plus their hex code, e.g. space = %20. Our parseQuery decodes them with URLDecoder."],
+  ["Is the room code safe to put in a URL?", "We clean it: only letters and digits are kept, then it's uppercased, so nothing harmful can be injected through the link."]
+ ]],
+ ["DNS", [
+  ["What is DNS?", "The internet's phone book: it turns names like google.com into IP addresses (forward lookup) and addresses back into names (reverse lookup)."],
+  ["Explain the DNS hierarchy.", "Read from the right: the root (.), then the top-level domain (com, lk), then the second-level domain (google, uom), then subdomains (mail, www). Our URL tool splits any host this way."],
+  ["How does a DNS lookup actually travel?", "Local cache first; then the resolver (router or ISP); the resolver asks a root server which server handles .com, asks the .com server which handles google.com, and gets the final answer from Google's authoritative server. Answers are cached."],
+  ["Why does DNS run on a worker thread?", "InetAddress lookups block, sometimes for seconds. Our server has only one selector thread for all players; if it waited for DNS, the whole game would freeze. So the lookup goes to the thread pool and the result comes back when it's ready."],
+  ["Why does google.com return several addresses?", "Big services run many servers for load balancing and backup, and offer both IPv4 and IPv6. getAllByName returns all of them."],
+  ["Why is the reverse name different from the name you looked up?", "Forward and reverse records are separate and managed separately. A Google IP may reverse to a name ending in 1e100.net. LAN devices often have no reverse record, so we just get the IP back."],
+  ["Where else do you use reverse DNS?", "Every new connection's IP is reverse-resolved on a worker thread, and the name appears in the Control Room's Connections table."],
+  ["What stops someone sending junk to your DNS tool?", "It's admin-only (password protected), and the host must match a strict pattern: letters, digits, dots, hyphens and colons, at most 253 characters, the maximum length of a domain name."]
+ ]],
+ ["Harder questions", [
+  ["What would you improve?", "HTTP keep-alive to avoid a new handshake per file; wss:// with TLS for encryption; HTTP/2 or compression for faster loading; and caching static files in memory instead of reading them each time."],
+  ["Is your HTTP server complete?", "No, it's deliberately minimal: GET only, no keep-alive, no chunked encoding, no range requests. It covers what the game needs and shows the protocol clearly."],
+  ["What if a client sends a huge WebSocket frame?", "We read the length from the header before the payload arrives. Anything over 64 KB is refused immediately and the connection is closed, so we never allocate that memory."],
+  ["What happens with a slow client that never finishes its HTTP request (slowloris)?", "The idle timer closes connections that are still sniffing or in HTTP after 10 seconds without activity, and the header can't grow beyond 16 KB."],
+  ["Could a browser connect using NGA1?", "No. Browsers can't open raw TCP sockets; they only speak HTTP and WebSocket. That's exactly why WebSocket exists, and why our server supports both."]
+ ]]
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let n = 0;
+document.getElementById('qa-list').innerHTML = QA.map(([g, items]) =>
+  `<div class="group">${esc(g)}</div>` + items.map(([q, a]) => `<details><summary>${++n}. ${esc(q)}</summary><div class="a"><p>${esc(a)}</p></div></details>`).join('')
+).join('');
+const all = open => document.querySelectorAll('#qa-list details').forEach(d => d.open = open);
+document.getElementById('openAll').addEventListener('click', () => all(true));
+document.getElementById('closeAll').addEventListener('click', () => all(false));
+}
+</script>
+</body>
+</html>

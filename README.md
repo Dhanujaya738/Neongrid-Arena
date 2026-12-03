@@ -88,6 +88,8 @@ NeonGridArena/
 ├── scripts/                   build.ps1 / build.sh · run-server · run-client · run-bots · package
 ├── docs/
 │   ├── SETUP.md               setup guide for teammates
+│   ├── demo-script.html       10-minute evaluation demo, step by step for each member
+│   ├── member-b-guide.html    Member B study guide: TCP, HTTP, WebSocket, URLs, DNS + Q&A
 │   └── report/                project report and team guide (HTML sources, PDFs, screenshots)
 ├── .gitignore
 └── README.md
