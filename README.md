@@ -122,10 +122,10 @@ The full design, testing and results are in the project report (submitted separa
 
 ## Team
 
-| Member | Name | Part |
-|---|---|---|
-| A | *name* | Java NIO reactor |
-| B | *name* | TCP, WebSocket, URL & DNS |
-| C | *name* | Multithreading & AI |
-| D | *name* | UDP discovery |
-| E | *name* | Security |
+| Member | Name | Index number | Part |
+|---|---|---|---|
+| A | EGJM Muaaz | 234133X | Java NIO reactor |
+| B | W.M.D.N. Wijerathne | 234235L | TCP, WebSocket, URL & DNS |
+| C | H.T.H. Hirunjith | 234081J | Multithreading & AI |
+| D | M.B. Ranasinghe | 234173T | UDP discovery |
+| E | B.G.S. Sulakma | 234200C | Security |
