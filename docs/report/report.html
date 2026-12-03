@@ -138,7 +138,7 @@
     <tr><td>Must demonstrate Java NIO</td><td>The whole server is an NIO reactor: <code>Selector</code>, <code>ServerSocketChannel</code>, <code>SocketChannel</code>, <code>DatagramChannel</code>, <code>ByteBuffer</code> flip/compact, <code>FileChannel</code> (sections 3 and 4.1). The load-test client is NIO too.</td></tr>
     <tr><td>Each member implements and demonstrates at least one lecture concept</td><td>Five concepts, one owner each: NIO, TCP/URL/DNS, multithreading, UDP and secure network programming (sections 4 and 5).</td></tr>
     <tr><td>2 minutes per member, 10 minutes per group</td><td>A timed script for each member (section 8). Every concept has its own panel in the Control Room, so each member can show their part live.</td></tr>
-    <tr><td>One ZIP with the complete source code and the report as a PDF</td><td>Produced by <code>scripts/package.ps1</code> (Appendix B).</td></tr>
+    <tr><td>One ZIP with the complete source code and the report as a PDF</td><td>The submitted ZIP holds the complete source code and this report as a PDF (Appendix B).</td></tr>
   </table>
 </div>
 
@@ -459,15 +459,14 @@ in.compact();                 <span class="c">// keep a half-received frame, bac
 }</pre>
 
   <h2 style="margin-top:22px"><span class="n">B</span>Appendix B: submission contents</h2>
-<pre>NeonGridArena-Submission.zip      (created by scripts/package.ps1)
+<pre>NeonGridArena-Submission.zip
 ├── NeonGrid-Arena-Report.pdf     this report
 └── NeonGridArena/                the complete project
     ├── src/arena/                Java source: server/ · game/ · common/ · client/
     ├── web/                      the game (index.html, css/, js/game/) and the Control Room
-    ├── scripts/                  build.ps1 / build.sh · run-server · run-client · run-bots · package
-    ├── docs/                     SETUP.md · team guide PDF · report sources and screenshots
-    ├── README.md                 overview and quick start
-    └── CONTRIBUTING.md           how teammates make changes</pre>
+    ├── scripts/                  build.ps1 / build.sh · run-server · run-client · run-bots
+    ├── docs/                     SETUP.md (step-by-step setup) · img/ (screenshots)
+    └── README.md                 overview, quick start and folder structure</pre>
   <p>To run: install JDK 17 or newer, run <code>./scripts/build.ps1</code> and then <code>./scripts/run-server.ps1</code>, and open <code>http://localhost:8080/</code>. The full guide is <code>docs/SETUP.md</code>.</p>
 </div>
 </body>
