@@ -208,7 +208,11 @@ export function renderWaiting(r) {
     const q = $('#qr');
     q.innerHTML = '';
     const draw = () => { try { new window.QRCode(q, { text: link, width: 116, height: 116, colorDark: '#060714', colorLight: '#ffffff' }); } catch (e) { q.innerHTML = ''; } };
-    if (window.QRCode) draw(); else setTimeout(() => { if (window.QRCode && S.qrFor === link) draw(); }, 1200);
+    if (window.QRCode) draw();
+    else { // the QR library is still downloading: draw as soon as it arrives
+      const lib = document.getElementById('qr-lib');
+      if (lib) lib.addEventListener('load', () => { if (S.qrFor === link) draw(); }, { once: true });
+    }
   }
 }
 
