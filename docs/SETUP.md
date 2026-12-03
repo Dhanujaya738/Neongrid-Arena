@@ -1,6 +1,6 @@
 # NeonGrid — Setup Guide (5 minutes)
 
-For any team member who wants to run the project on their own laptop.
+How to build and run the project on a Windows laptop (macOS and Linux at the end).
 
 ---
 
@@ -23,15 +23,9 @@ You need **JDK 17 or newer**. A JRE alone is not enough, because the build needs
 
 ## 2. Get the project
 
-**Option A — from GitHub (recommended, so you can push changes):**
+Right-click `NeonGridArena-Submission.zip` → **Extract All…**, for example to `D:\NeonGrid`, and open the `NeonGridArena` folder inside it. (Or clone the GitHub repository with `git clone`.)
 
-```powershell
-git clone <repository-url> D:\NeonGrid
-```
-
-**Option B — from the ZIP:** copy `NeonGridArena-Submission.zip` from the group, right-click it → **Extract All…** → e.g. `D:\NeonGrid`.
-
-Either way, the project folder contains `src`, `web`, `scripts`, `docs` and `README.md`.
+The project folder contains `src`, `web`, `scripts`, `docs` and `README.md`.
 
 ---
 
@@ -146,4 +140,4 @@ Optional clients: `java -cp build/classes arena.client.ConsoleClient` and `java 
 
 ---
 
-More detail: `README.md` (rules and demo plan) and `docs/report/NeonGrid-Team-Guide.pdf` (how every part works, per member).
+More detail: `README.md` (features, rules and folder structure) and the project report PDF.

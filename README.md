@@ -4,7 +4,7 @@
 
 Network Programming · Assignment 02. One `Selector` thread serves HTTP, WebSocket, a binary TCP protocol and UDP discovery at the same time, and every message is signed with a key agreed by Diffie-Hellman. Plain JDK only: no frameworks, no libraries.
 
-![Game](docs/report/img/03-game.jpg)
+![Game](docs/img/03-game.jpg)
 
 ---
 
@@ -26,7 +26,7 @@ Network Programming · Assignment 02. One `Selector` thread serves HTTP, WebSock
 
 | Home | Friend room (phone) | Control Room |
 |---|---|---|
-| ![Home](docs/report/img/02-home.jpg) | ![Friend room](docs/report/img/04-friend-room.jpg) | ![Control](docs/report/img/07-control-overview.jpg) |
+| ![Home](docs/img/02-home.jpg) | ![Friend room](docs/img/04-friend-room.jpg) | ![Control](docs/img/07-control-overview.jpg) |
 
 ---
 
@@ -85,17 +85,14 @@ NeonGridArena/
 │   └── js/                    net.js (secure WebSocket shared by both pages) · control.js
 │       └── game/              game modules: main · board · home · chat · result · tutorial ·
 │                              effects · sound · state · util
-├── scripts/                   build.ps1 / build.sh · run-server · run-client · run-bots · package
+├── scripts/                   build.ps1 / build.sh · run-server · run-client · run-bots
 ├── docs/
-│   ├── SETUP.md               setup guide for teammates
-│   ├── demo-script.html       10-minute evaluation demo, step by step for each member
-│   ├── member-b-guide.html    Member B study guide: TCP, HTTP, WebSocket, URLs, DNS + Q&A
-│   └── report/                project report and team guide (HTML sources, PDFs, screenshots)
-├── .gitignore
+│   ├── SETUP.md               step-by-step setup guide
+│   └── img/                   screenshots used in this README
 └── README.md
 ```
 
-`build/` (compiled classes and the jar) and `data/` (the saved leaderboard) are created at runtime and are not committed.
+`build/` (compiled classes and the jar) and `data/` (the saved leaderboard) are created when you build and run.
 
 ---
 
@@ -110,8 +107,7 @@ NeonGridArena/
 | 5 | **Addressing, URLs & DNS**: LAN IPs, invite links, `java.net.URI`, DNS lookups | `server/Http.java`, `server/NetUtil.java` | Member B |
 | 6 | **Security**: Diffie-Hellman, HMAC-SHA256, replay protection, rate limiting, admin challenge-response | `common/Crypto.java`, `common/SecureLink.java`, `web/js/net.js`, `server/SecureHandshake.java`, `server/AdminConsole.java` | Member E |
 
-How each part works, a demo script and likely viva questions per member: **[docs/report/NeonGrid-Team-Guide.pdf](docs/report/NeonGrid-Team-Guide.pdf)**.
-Project report: **[docs/report/NeonGrid-Arena-Report.pdf](docs/report/NeonGrid-Arena-Report.pdf)**.
+The full design, testing and results are in the project report (submitted separately as a PDF).
 
 ---
 
@@ -123,10 +119,6 @@ Project report: **[docs/report/NeonGrid-Arena-Report.pdf](docs/report/NeonGrid-A
 4. Claim three small boards in a row to win. Running out of time (45 s per move) or leaving counts as a loss.
 
 ---
-
-## Working on the project
-
-See **[CONTRIBUTING.md](CONTRIBUTING.md)** for how to make changes, create a branch and open a pull request.
 
 ## Team
 
