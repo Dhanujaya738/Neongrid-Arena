@@ -55,20 +55,48 @@ async function connect(name) {
   }
 }
 
-/** Connection dropped: show the overlay and reconnect. The server keeps our seat for 30 s. */
+/*
+ * Connection dropped: show the overlay and reconnect. The server keeps our seat for 30 s.
+ * Exactly one reconnect runs at a time: either a timer is waiting or an attempt is in progress.
+ */
+let retryTimer = null;
+let reconnecting = false;
+
+function scheduleReconnect(delay) {
+  if (retryTimer || reconnecting || !S.me) return;
+  S.retry++;
+  retryTimer = setTimeout(attemptReconnect, delay != null ? delay : Math.min(5000, 700 * S.retry));
+}
+
+async function attemptReconnect() {
+  retryTimer = null;
+  reconnecting = true;
+  try {
+    await connect(S.me.name);
+    reconnecting = false;
+    overlay('ov-reconnect', false);
+    $('#net-dot').classList.remove('bad');
+    toast('Back online!', 'good', '⚡');
+  } catch (e) {
+    reconnecting = false;
+    scheduleReconnect();       // still offline: try again a little later
+  }
+}
+
 onConnectionLost(() => {
   $('#net-dot').classList.add('bad');
   if (!S.me) return;
   overlay('ov-reconnect', true);
-  S.retry++;
-  setTimeout(async () => {
-    try {
-      await connect(S.me.name);
-      overlay('ov-reconnect', false);
-      $('#net-dot').classList.remove('bad');
-      toast('Back online!', 'good', '⚡');
-    } catch (e) { /* the next close event schedules another attempt */ }
-  }, Math.min(5000, 700 * S.retry));
+  scheduleReconnect();
+});
+
+// The browser tells us when the network comes back: retry at once instead of waiting for the timer.
+window.addEventListener('online', () => {
+  if (!S.me || !$('#ov-reconnect').classList.contains('on') || reconnecting) return;
+  clearTimeout(retryTimer);
+  retryTimer = null;
+  S.retry = 0;
+  scheduleReconnect(0);
 });
 
 function friendly(m) {

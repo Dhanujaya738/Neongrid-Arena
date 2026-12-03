@@ -141,11 +141,17 @@
       return new Promise((resolve, reject) => {
         const t0 = performance.now();
         const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+        // Only one live socket at a time: an older one (if any) is closed and its events are ignored below.
+        const old = this.ws;
+        if (old && old.readyState <= 1) { try { old.close(); } catch (e) { /* ignore */ } }
+        if (this.pinger) clearInterval(this.pinger);
         this.key = null; this.outSeq = 0; this.inSeq = 0;
         this.onStage('tcp', 'Opening TCP connection to ' + location.host);
         const ws = new WebSocket(url);
         this.ws = ws;
         let priv, pubHex, settled = false;
+        // Give up on a handshake that never finishes (e.g. the network dropped half-way); onclose then retries.
+        const handshakeTimer = setTimeout(() => { if (!settled) { try { ws.close(); } catch (e) { /* ignore */ } } }, 10000);
 
         ws.onopen = () => {
           this.onStage('upgrade', 'HTTP/1.1 101 Switching Protocols', performance.now() - t0);
@@ -164,6 +170,7 @@
         };
 
         ws.onmessage = (ev) => {
+          if (this.ws !== ws) return; // a replaced socket: ignore
           const data = ev.data;
           if (!this.key) {
             let w;
@@ -191,20 +198,27 @@
           if (msg.t === 'pong') this.rtt = Math.round(performance.now() - msg.ts);
           if (msg.t === 'profile' && !settled) {
             settled = true;
+            clearTimeout(handshakeTimer);
             this.onStage('secure', 'HMAC-SHA256 channel live', performance.now() - t0);
             resolve(msg);
           }
           this.emit(msg.t, msg);
         };
 
-        ws.onerror = () => { if (!settled) { settled = true; reject(new Error('Cannot reach the server')); } };
+        const pinger = setInterval(() => { if (this.ws === ws && this.key) this.send({ t: 'ping', ts: performance.now(), rtt: this.rtt }); }, 2000);
+        this.pinger = pinger;
+
+        ws.onerror = () => { if (!settled) { settled = true; clearTimeout(handshakeTimer); reject(new Error('Cannot reach the server')); } };
         ws.onclose = (ev) => {
-          if (this.pinger) clearInterval(this.pinger);
+          clearInterval(pinger);
+          clearTimeout(handshakeTimer);
           if (!settled) { settled = true; reject(new Error('Connection closed during handshake')); }
+          // A socket we already replaced (or that the server closed because we resumed elsewhere)
+          // must not trigger another reconnect, or two reconnect loops keep closing each other.
+          if (this.ws !== ws) return;
+          this.key = null;
           this.onClose(ev);
         };
-
-        this.pinger = setInterval(() => { if (this.key) this.send({ t: 'ping', ts: performance.now(), rtt: this.rtt }); }, 2000);
       });
     }
 
